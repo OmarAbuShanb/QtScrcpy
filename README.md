@@ -1,5 +1,17 @@
 # QtScrcpy 
 
+## Windows preview from this fork
+
+[Download the portable Windows x64 preview](https://github.com/OmarAbuShanb/QtScrcpy/releases/tag/omar-preview-2026.12.19). Extract the whole ZIP and run `QtScrcpy.exe`. The archive includes ADB, runtime libraries and Android keymap editor 0.27. No developer tools are required on the PC. Enable ADB debugging on the phone and authorize the connection when prompted.
+
+Use **Start Config** to choose **Control with display** or **Control without display**, then connect by USB or Wi-Fi. Edit keymaps over the mirrored picture or in the Android companion during control without display. The fork maintainer tested the preview on a phone and over Wi-Fi.
+
+![Updated Windows connection and startup settings](screenshot/fork-windows-main.png)
+
+![Keymap editor in the Windows mirror](screenshot/fork-desktop-editor.png)
+
+![Android keymap editor on the phone](screenshot/fork-phone-editor.jpg)
+
 [![Financial Contributors to Open Collective](https://opencollective.com/QtScrcpy/all/badge.svg?label=financial+contributors)](https://opencollective.com/QtScrcpy)
 ![Windows](https://github.com/barry-ran/QtScrcpy/workflows/Windows/badge.svg)
 ![MacOS](https://github.com/barry-ran/QtScrcpy/workflows/MacOS/badge.svg)
@@ -25,8 +37,6 @@ It focuses on:
  - **non-intrusiveness** (nothing will be installed on the device)
 
 [lowlatency]: https://github.com/Genymobile/scrcpy/pull/646
-
-![win](screenshot/win-en.png)
 
 ![mac](screenshot/mac-en.png)
 
@@ -55,7 +65,6 @@ You can write your script to map keyboard and mouse actions to touches and click
 
 Script for TikTok and some other games are provided by default. Once enabled, you can play the game with your keyboard and mouse. The default key mapping for PUBG Mobile is as follows:
 
-![game](screenshot/game.png)
 
 Instruction for adding new customized mapping files.
 
