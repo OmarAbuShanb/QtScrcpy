@@ -3,6 +3,7 @@
 #include "keymapeditor.h"
 #include "keymapfiles.h"
 #include "../../QtScrcpy/QtScrcpyCore/include/keymapphysicalkey.h"
+#include "../../QtScrcpy/util/keymaporientation.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -15,10 +16,14 @@
 #include <QJsonDocument>
 #include <QListWidget>
 #include <QMimeData>
+#include <QMessageBox>
+#include "../../QtScrcpy/QtScrcpyCore/include/keymaptouchgeometry.h"
 #include <QMouseEvent>
 #include <QPointF>
 #include <QPushButton>
 #include <QRegion>
+#include <QSlider>
+#include <QWheelEvent>
 #include <QTemporaryDir>
 #include <QVariant>
 
@@ -44,6 +49,13 @@ void drag(QWidget *target, const QPointF &from, const QPointF &to)
     QApplication::sendEvent(target, &move);
     QMouseEvent up(QEvent::MouseButtonRelease, to, target->mapToGlobal(to.toPoint()), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
     QApplication::sendEvent(target, &up);
+}
+
+void scrollMarker(QWidget *overlay, const QPointF &position, int delta)
+{
+    QWheelEvent event(position, overlay->mapToGlobal(position.toPoint()), QPoint(), QPoint(0, delta),
+                      Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+    QApplication::sendEvent(overlay, &event);
 }
 
 void dropControl(QWidget *overlay, const QByteArray &type, const QPoint &point)
@@ -166,6 +178,20 @@ void verifyVisualControls(KeyMapEditor &editor)
           "the placed control keeps its visual in the list");
     auto *size = editor.findChild<QWidget *>("keyMapMarkerSize");
     check(size && size->setProperty("value", QVariant(150)), "marker visual size can be changed");
+    auto *slider = editor.findChild<QSlider *>("keyMapMarkerSizeSlider");
+    check(slider && slider->value() == 150, "typing a size updates the slider");
+    slider->setValue(145);
+    check(size->property("value").toInt() == 145, "moving the slider updates the numeric size");
+    scrollMarker(overlay, first, 60);
+    check(slider->value() == 145, "partial wheel movement is accumulated");
+    scrollMarker(overlay, first, 60);
+    check(slider->value() == 150 && size->property("value").toInt() == 150,
+          "scrolling over the selected marker updates both size controls");
+    scrollMarker(overlay, QPointF(20, 20), -120);
+    check(slider->value() == 150, "scrolling the empty canvas does not resize the selection");
+    scrollMarker(overlay, first, 12000);
+    check(slider->value() == 200, "wheel resizing uses the same upper limit");
+    slider->setValue(150);
     const QJsonObject resized = onlyControl(editor);
     check(resized.value("editorVisual").toObject().value("scale").toDouble() == 1.5,
           "visual size is saved as an editor-only scale");
@@ -270,6 +296,21 @@ void verifyOpacity(KeyMapEditor &editor)
     freeLookOpacity = editor.findChild<QWidget *>("keyMapFreeLookOpacity");
     check(markerOpacity && markerOpacity->property("value").toInt() == 45 && freeLookOpacity
               && freeLookOpacity->property("value").toInt() == 10, "both opacity values persist");
+    auto *mouseSize = editor.findChild<QWidget *>("keyMapMarkerSize");
+    auto *eyeSize = editor.findChild<QWidget *>("keyMapFreeLookSize");
+    check(mouseSize && eyeSize && eyeSize->property("value").toInt() == 140,
+          "older profiles initially inherit the eye size");
+    check(mouseSize->setProperty("value", 180), "resize the mouse marker");
+    auto updatedMouse = json(editor.script()).value("mouseMoveMap").toObject();
+    auto savedEye = updatedMouse.value("smallEyes").toObject().value("editorVisual").toObject();
+    check(eyeSize->property("value").toInt() == 140 && savedEye.value("scale").toDouble() == 1.4,
+          "resizing the mouse marker keeps the eye at its original size");
+    check(eyeSize->setProperty("value", 70), "resize the eye independently");
+    updatedMouse = json(editor.script()).value("mouseMoveMap").toObject();
+    savedEye = updatedMouse.value("smallEyes").toObject().value("editorVisual").toObject();
+    check(updatedMouse.value("editorVisual").toObject().value("scale").toDouble() == 1.8
+              && savedEye.value("scale").toDouble() == 0.7,
+          "both scales are persisted independently");
 }
 
 void verifyProfileFiles(const QByteArray &script)
@@ -400,6 +441,10 @@ int main(int argc, char **argv)
     check(quickTap.value("type").toString() == "KMT_CLICK"
               && quickTap.value("key").toString().isEmpty(),
           "an empty canvas click creates an unbound tap at that position");
+    check(json(editor.script()).value("switchKey").toString() == "Key_Control", "new profiles use Ctrl");
+    QMouseEvent anotherTap(QEvent::MouseButtonPress, QPointF(750, 300), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(canvas, &anotherTap);
+    check(onlyControl(editor) == quickTap, "another canvas click waits for the unbound control");
     QMouseEvent openBinding(QEvent::MouseButtonDblClick, center, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
     QApplication::sendEvent(canvas, &openBinding);
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
@@ -409,11 +454,31 @@ int main(int argc, char **argv)
     QKeyEvent assign(QEvent::KeyPress, Qt::Key_R, Qt::NoModifier);
     QApplication::sendEvent(field, &assign);
     check(onlyControl(editor).value("key").toString() == "Key_R", "double-click captures the next key");
-    const double radius = KeyMapVisual::diameter(KeyMapVisual::Kind::Tap, canvas->size(), 1.0) / 2;
-    const QPointF deletePoint = center + QPointF(radius - 8, -radius + 8);
-    QMouseEvent remove(QEvent::MouseButtonPress, deletePoint, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-    QApplication::sendEvent(canvas, &remove);
-    check(json(editor.script()).value("keyMapNodes").toArray().isEmpty(), "the corner button removes the placed tap");
+    scrollMarker(canvas, center, -12000);
+    check(onlyControl(editor).value("editorVisual").toObject().value("scale").toDouble() == 0.5,
+          "wheel resizing uses the same lower limit");
+    const double radius = KeyMapVisual::diameter(KeyMapVisual::Kind::Tap, canvas->size(), 0.5) / 2;
+    const QPointF nextCenter(canvas->width() - 6, center.y());
+    const QPointF grip(radius / 2, 0);
+    drag(canvas, center + grip, nextCenter + grip);
+    const auto movedSmallTap = onlyControl(editor).value("pos").toObject();
+    check(qAbs(movedSmallTap.value("x").toDouble() - nextCenter.x() / canvas->width()) < 0.002,
+          "the small marker can still be dragged from its right half");
+    const QPointF deletePoint = nextCenter - QPointF(radius + 7, radius);
+    const auto clickRemove = [canvas, &deletePoint](QMessageBox::StandardButton result) {
+        QMouseEvent remove(QEvent::MouseButtonPress, deletePoint, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(canvas, &remove);
+        auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+        check(dialog && dialog->defaultButton() == dialog->button(QMessageBox::Cancel),
+              "deleting prompts with Cancel as the default");
+        dialog->button(result)->click();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    };
+    clickRemove(QMessageBox::Cancel);
+    check(onlyControl(editor).value("pos").toObject() == movedSmallTap, "cancelling keeps the marker");
+    clickRemove(QMessageBox::Yes);
+    check(json(editor.script()).value("keyMapNodes").toArray().isEmpty(),
+          "the delete button moves outside the marker to the left at the right edge");
 #ifdef Q_OS_WIN
     const QKeyEvent arabic(QEvent::KeyPress, 0x635, Qt::NoModifier, 0x11, 0, 0);
     const QKeyEvent release(QEvent::KeyRelease, Qt::Key_W, Qt::NoModifier, 0x11, 0, 0);
@@ -422,6 +487,72 @@ int main(int argc, char **argv)
 #endif
     verifySprintHandle(editor);
     verifyOpacity(editor);
+    check(editor.loadScript({}), "touch-area test starts with an empty map");
+#ifdef Q_OS_WIN
+    check(json(editor.script()).value("physicalKeys").toBool(), "New Windows maps use physical keys by default");
+#endif
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QApplication::processEvents();
+    const auto options = editor.findChildren<QCheckBox *>();
+    QCheckBox *physicalKeys = nullptr;
+    QCheckBox *labels = nullptr;
+    for (auto *option : options) {
+        if (option->text() == "Use physical key positions") physicalKeys = option;
+        if (option->text() == "Show key labels during play") labels = option;
+    }
+    check(labels && labels->isChecked(), "Key labels default to visible");
+#ifdef Q_OS_WIN
+    check(physicalKeys && physicalKeys->isChecked() && options.indexOf(labels) == options.indexOf(physicalKeys) + 1,
+          "Key labels appear directly below physical keys");
+#endif
+    dropControl(canvas, "FIRE", QPoint(230, 180));
+    check(labels && !labels->isHidden(), "Key labels remain available after selecting a control");
+    const auto inheritedMap = json(editor.script());
+    check(keyMapSupportsOrientation(inheritedMap, QSize(1920, 864))
+              && keyMapSupportsOrientation(inheritedMap, QSize(864, 1920)),
+          "Maps without an orientation work in both directions");
+    auto landscapeMap = inheritedMap;
+    landscapeMap.insert("orientation", "landscape");
+    check(keyMapSupportsOrientation(landscapeMap, QSize(1920, 864))
+              && !keyMapSupportsOrientation(landscapeMap, QSize(864, 1920)),
+          "A restricted map rejects the other orientation");
+    const auto fire = onlyControl(editor);
+    check(fire.value("key").toString() == "LeftButton" && fire.value("fire").toBool()
+              && fire.value("fireMotion").toBool() && fire.value("randomTouch").toBool(),
+          "Fire is an editable touch region with the default mouse binding");
+    dropControl(canvas, "FIRE", QPoint(230, 390));
+    const auto fires = json(editor.script()).value("keyMapNodes").toArray();
+    check(fires.size() == 2 && fires.at(1).toObject().value("key").toString().isEmpty(),
+          "A second Fire marker cannot silently take the first marker's binding");
+    dropControl(canvas, "KMT_MOUSE_MOVE", QPoint(600, 350));
+    const auto hover = [canvas](const QPointF &point) {
+        QMouseEvent move(QEvent::MouseMove, point, canvas->mapToGlobal(point.toPoint()),
+                         Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(canvas, &move);
+        return canvas->cursor().shape();
+    };
+    check(hover(QPointF(600, 350)) == Qt::SizeAllCursor, "the look-box interior shows the move cursor");
+    check(hover(QPointF(698, 350)) == Qt::SizeHorCursor, "the right edge shows the horizontal resize cursor");
+    check(hover(QPointF(600, 295)) == Qt::SizeVerCursor, "the top edge shows the vertical resize cursor");
+    check(hover(QPointF(696, 294)) == Qt::SizeBDiagCursor, "the upper right corner shows the diagonal resize cursor");
+    drag(canvas, QPointF(698, 350), QPointF(758, 350));
+    const auto saved = editor.scriptForSave();
+    check(json(saved).value("touchReferenceShortSide").toInt() == qMin(canvas->width(), canvas->height()),
+          "Save retains the reference size of the scaled video");
+    const auto area = json(saved).value("mouseMoveMap").toObject().value("touchArea").toObject();
+    check(area.value("width").toDouble() > 0.20 && area.value("height").toDouble() == 0.16,
+          "Dragging a side changes only the rectangle's width");
+    check(editor.loadScript(saved) && json(editor.script()) == json(saved), "Touch areas survive reload");
+    const auto mouse = json(saved).value("mouseMoveMap").toObject();
+    const QPointF lookCenter(mouse.value("startPos").toObject().value("x").toDouble() * canvas->width(),
+                             mouse.value("startPos").toObject().value("y").toDouble() * canvas->height());
+    const QPointF bottomRight = lookCenter + QPointF(area.value("width").toDouble() * canvas->width() / 2,
+                                                    area.value("height").toDouble() * canvas->height() / 2);
+    drag(canvas, bottomRight, bottomRight - QPointF(500, 400));
+    const auto shrunk = json(editor.script()).value("mouseMoveMap").toObject().value("touchArea").toObject();
+    check(qAbs(shrunk.value("width").toDouble() * canvas->width() - qsc::mouseLookMinimumSize) < 0.01
+              && qAbs(shrunk.value("height").toDouble() * canvas->height() - qsc::mouseLookMinimumSize) < 0.01,
+          "the look box stops shrinking at twice the icon size");
 
     return 0;
 }

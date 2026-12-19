@@ -7,11 +7,16 @@
 #include <QRect>
 #include <QVariant>
 
+enum class StartupAudioMode { Off, Play, PlayAndMutePhone };
+
 struct UserBootConfig
 {
     QString recordPath = "";
     quint32 bitRate = 2000000;
     int maxSizeIndex = 0;
+    StartupAudioMode audioMode = StartupAudioMode::Off;
+    int audioQualityIndex = 0;
+    int audioBufferIndex = 2;
     int recordFormatIndex = 0;
     int lockOrientationIndex = 0;
     bool recordScreen     = false;
@@ -76,6 +81,8 @@ public:
     void setTrayMessageShown(bool shown);
     bool getTrayMessageShown();
     QString lastKeyMap() const;
+    bool reconnectUsbMirror() const;
+    void setReconnectUsbMirror(bool enabled);
     bool keyMapLabelsOnly() const;
     int videoWindowOpacity(const QString &serial) const;
     void setVideoWindowOpacity(const QString &serial, int opacity);
@@ -85,8 +92,9 @@ public:
     // user data:device
     void setNickName(const QString &serial, const QString &name);
     QString getNickName(const QString &serial);
-    void setRect(const QString &serial, const QRect &rc);
+    void setRect(const QString &serial, const QRect &rc, bool maximized);
     QRect getRect(const QString &serial);
+    bool wasVideoWindowMaximized(const QString &serial) const;
 
     void deleteGroup(const QString &serial);
 

@@ -32,12 +32,17 @@
 #include <QStyledItemDelegate>
 #include <QSpinBox>
 #include <QTabWidget>
+#include <QTcpServer>
+#include <QButtonGroup>
+#include <QSettings>
+#include "deviceoptionstate.h"
 #include <QTime>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QUrl>
 
 #include "config.h"
+#include "controlonlywindow.h"
 #include "dialog.h"
 #include "../util/appstyle.h"
 #include "keymapfiles.h"
@@ -50,6 +55,10 @@
 #endif
 
 namespace {
+constexpr int sndcpyPort = 28200;
+constexpr int startupAudioBitRates[] = {0, 64000, 96000, 160000, 0};
+constexpr int startupAudioBuffersMs[] = {80, 110, 150};
+
 class ComboBoxItemDelegate final : public QStyledItemDelegate
 {
 public:
@@ -233,12 +242,23 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
             //log = m_adb.getStdOut();
             if (args.contains("devices")) {
                 QStringList devices = m_adb.getDevicesSerialFromStdOut();
+                const QString selectedSerial = m_pendingConnectionSerial.isEmpty()
+                    ? ui->serialBox->currentText() : m_pendingConnectionSerial;
+                if (m_sensorPrivacyDevice) {
+                    const auto selected = m_sensorPrivacyDevice->currentText();
+                    m_sensorPrivacyDevice->clear();
+                    m_sensorPrivacyDevice->addItems(devices);
+                    m_sensorPrivacyDevice->setCurrentIndex(m_sensorPrivacyDevice->findText(selected));
+                }
                 ui->serialBox->clear();
                 ui->connectedPhoneList->clear();
                 for (auto &item : devices) {
+                    m_audioOutput.retryPhoneVolumeRestore(item);
                     ui->serialBox->addItem(item);
                     ui->connectedPhoneList->addItem(Config::getInstance().getNickName(item) + "-" + item);
                 }
+                const int selected = ui->serialBox->findText(selectedSerial);
+                if (selected >= 0) ui->serialBox->setCurrentIndex(selected);
             } else if (args.contains("show") && args.contains("wlan0")) {
                 QString ip = m_adb.getDeviceIPFromStdOut();
                 if (ip.isEmpty()) {
@@ -288,10 +308,20 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
 
     connect(&qsc::IDeviceManage::getInstance(), &qsc::IDeviceManage::deviceConnected, this, &Dialog::onDeviceConnected);
     connect(&qsc::IDeviceManage::getInstance(), &qsc::IDeviceManage::deviceDisconnected, this, &Dialog::onDeviceDisconnected);
+    connect(&m_audioOutput, &AudioOutput::nativeOutputFailed, this, [this](const QString &serial) {
+        if (serial == m_mirrorAudioSerial) {
+            m_mirrorAudioSerial.clear();
+            if (auto device = qsc::IDeviceManage::getInstance().getDevice(serial)) {
+                device->stopNativeAudio();
+            }
+            outLog(tr("Could not start audio output on the computer."));
+        }
+    });
 }
 
 Dialog::~Dialog()
 {
+    cancelReconnect();
     qDebug() << "~Dialog()";
     updateBootConfig(false);
     qsc::IDeviceManage::getInstance().disconnectAllDevice();
@@ -381,6 +411,8 @@ void Dialog::initUI()
                 this, &Dialog::showPortEditMenu);
     }
     initAdvancedDisplayUi();
+    connect(ui->notDisplayCheck, &QCheckBox::toggled, this, &Dialog::updateVideoSourceUi);
+    connect(ui->startAudioModeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &Dialog::updateVideoSourceUi);
 
     m_configTabs = new QTabWidget(ui->rightWidget);
     auto *configTabs = m_configTabs;
@@ -405,7 +437,31 @@ void Dialog::initUI()
     connectionsLayout->addWidget(ui->usbGroupBox);
     connectionsLayout->addWidget(ui->wirelessGroupBox);
     connectionsLayout->addStretch();
+#ifdef Q_OS_WIN32
+    auto *sessionModes = new QHBoxLayout;
+    sessionModes->setSpacing(0);
+    auto *sessionGroup = new QButtonGroup(startConfigPage);
+    auto *withDisplay = new QPushButton(tr("Control with display"), startConfigPage);
+    auto *withoutDisplay = new QPushButton(tr("Control without display"), startConfigPage);
+    for (auto *button : {withDisplay, withoutDisplay}) {
+        button->setCheckable(true);
+        button->setStyleSheet(QStringLiteral(
+            "QPushButton { min-height: 32px; border-radius: 0; }"
+            "QPushButton:checked { background: palette(highlight); color: palette(highlighted-text); }"));
+        sessionGroup->addButton(button);
+        sessionModes->addWidget(button, 1);
+    }
+    m_controlWithoutDisplay = QSettings().value("controlWithoutDisplay", false).toBool();
+    (m_controlWithoutDisplay ? withoutDisplay : withDisplay)->setChecked(true);
+    connect(withoutDisplay, &QPushButton::toggled, this, [this](bool checked) {
+        m_controlWithoutDisplay = checked;
+        QSettings().setValue("controlWithoutDisplay", checked);
+    });
+    startConfigLayout->addLayout(sessionModes);
+#endif
     startConfigLayout->addWidget(ui->configGroupBox);
+    ui->gridLayout->addWidget(createReconnectOption(ui->configWidget3), 2, 2, 1, 3);
+    startConfigLayout->addWidget(createSensorPrivacyPanel(startConfigPage));
     startConfigLayout->addStretch();
     auto *audioPage = new QWidget(configTabs);
     auto *audioLayout = new QVBoxLayout(audioPage);
@@ -421,7 +477,11 @@ void Dialog::initUI()
     advancedDisplayLayout->addWidget(m_advancedDisplayGroup);
     advancedDisplayLayout->addStretch();
     initAdvancedConfigUi(advancedConfigPage);
-    configTabs->addTab(startConfigPage, tr("Start Config"));
+    auto *startConfigScroll = new QScrollArea(configTabs);
+    startConfigScroll->setFrameShape(QFrame::NoFrame);
+    startConfigScroll->setWidgetResizable(true);
+    startConfigScroll->setWidget(startConfigPage);
+    configTabs->addTab(startConfigScroll, tr("Start Config"));
     configTabs->addTab(advancedDisplayPage, tr("Advanced Display"));
     configTabs->addTab(advancedConfigPage, tr("Advanced Config"));
     configTabs->addTab(audioPage, tr("Audio"));
@@ -430,9 +490,8 @@ void Dialog::initUI()
     configTabs->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     ui->verticalLayout_6->addWidget(configTabs);
     auto *actions = new QHBoxLayout;
-    actions->addStretch();
-    actions->addWidget(ui->stopServerBtn);
-    actions->addWidget(ui->startServerBtn);
+    actions->addWidget(ui->stopServerBtn, 1);
+    actions->addWidget(ui->startServerBtn, 1);
     ui->verticalLayout_6->addLayout(actions);
 
     ui->leftWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
@@ -742,6 +801,9 @@ void Dialog::updateBootConfig(bool toView)
         }
 
         ui->maxSizeBox->setCurrentIndex(config.maxSizeIndex);
+        ui->startAudioModeBox->setCurrentIndex(static_cast<int>(config.audioMode));
+        ui->startAudioQualityBox->setCurrentIndex(config.audioQualityIndex);
+        ui->startAudioBufferBox->setCurrentIndex(config.audioBufferIndex);
         ui->formatBox->setCurrentIndex(config.recordFormatIndex);
         ui->recordPathEdt->setText(config.recordPath);
         ui->lockOrientationBox->setCurrentIndex(config.lockOrientationIndex);
@@ -758,6 +820,8 @@ void Dialog::updateBootConfig(bool toView)
         ui->showToolbar->setChecked(config.showToolbar);
         ui->quitOnCloseCheck->setChecked(config.quitOnClose);
         ui->decodeModeBox->setCurrentIndex(config.decodeMode);
+        m_prevBitRate = getBitRate();
+        m_prevMaxSizeIndex = ui->maxSizeBox->currentIndex();
         ui->codecModeBox->setCurrentIndex(config.codecModeIndex);
 
         // Restore encoder preset dialog state (if dialog was previously opened)
@@ -784,8 +848,12 @@ void Dialog::updateBootConfig(bool toView)
     } else {
         UserBootConfig config = Config::getInstance().getUserBootConfig();
 
-        config.bitRate = getBitRate();
-        config.maxSizeIndex = ui->maxSizeBox->currentIndex();
+        const bool usesPreset = ui->codecModeBox->currentIndex() > 0;
+        config.bitRate = usesPreset ? m_prevBitRate : getBitRate();
+        config.maxSizeIndex = usesPreset ? m_prevMaxSizeIndex : ui->maxSizeBox->currentIndex();
+        config.audioMode = static_cast<StartupAudioMode>(ui->startAudioModeBox->currentIndex());
+        config.audioQualityIndex = ui->startAudioQualityBox->currentIndex();
+        config.audioBufferIndex = ui->startAudioBufferBox->currentIndex();
         config.recordFormatIndex = ui->formatBox->currentIndex();
         config.recordPath = ui->recordPathEdt->text();
         config.lockOrientationIndex = ui->lockOrientationBox->currentIndex();
@@ -884,6 +952,7 @@ void Dialog::bringToFront()
 
 void Dialog::closeEvent(QCloseEvent *event)
 {
+    updateBootConfig(false);
     if (ui->quitOnCloseCheck->isChecked()) {
         // The user opted out of the system tray: closing the window quits the app.
         // Ignore the event (instead of accepting it) so WA_DeleteOnClose does not
@@ -924,6 +993,14 @@ void Dialog::updateVideoSourceUi()
     ui->stayAwakeCheck->setEnabled(!camera);
     ui->installSndcpyBtn->setEnabled(!camera);
     ui->startAudioBtn->setEnabled(!camera);
+    const bool mirrorAudioAvailable = !camera && !ui->notDisplayCheck->isChecked();
+    ui->startAudioModeLabel->setEnabled(mirrorAudioAvailable);
+    ui->startAudioModeBox->setEnabled(mirrorAudioAvailable);
+    const bool configureAudio = mirrorAudioAvailable && ui->startAudioModeBox->currentIndex() != static_cast<int>(StartupAudioMode::Off);
+    ui->startAudioQualityLabel->setEnabled(configureAudio);
+    ui->startAudioQualityBox->setEnabled(configureAudio);
+    ui->startAudioBufferLabel->setEnabled(configureAudio);
+    ui->startAudioBufferBox->setEnabled(configureAudio);
     if (m_advancedDisplayGroup) {
         m_advancedDisplayGroup->setEnabled(!camera);
     }
@@ -955,11 +1032,21 @@ bool Dialog::focusExistingDeviceWindow(const QString &serial)
     if (!device) {
         return false;
     }
+    if (const auto window = m_controlOnlyWindows.value(serial)) {
+        window->showNormal();
+        window->raise();
+        window->activateWindow();
+        if (m_connectionInProgress) {
+            finishConnectionAttempt(tr("The phone is already connected."));
+        }
+        return true;
+    }
 
     auto *videoForm = static_cast<VideoForm *>(device->getUserData());
     if (videoForm) {
         if (videoForm->isMinimized()) {
-            videoForm->showNormal();
+            videoForm->setWindowState(videoForm->windowState() & ~Qt::WindowMinimized);
+            videoForm->show();
         } else if (!videoForm->isVisible()) {
             videoForm->show();
         }
@@ -977,9 +1064,22 @@ bool Dialog::focusExistingDeviceWindow(const QString &serial)
     return true;
 }
 
-void Dialog::startServerForSelectedDevice()
+void Dialog::startControlOnly(const QString &serial)
 {
-    const QString serial = ui->serialBox->currentText().trimmed();
+    qsc::DeviceParams params;
+    params.serial = serial;
+    params.serverLocalPath = getServerPath();
+    params.serverRemotePath = QStringLiteral("/data/local/tmp/qtscrcpy-control-only.jar");
+    params.display = false;
+    params.controlOnly = true;
+    params.useReverse = false;
+    params.stayAwake = ui->stayAwakeCheck->isChecked();
+    requestDeviceConnection(params);
+}
+
+void Dialog::startServerForSelectedDevice(const QString &targetSerial)
+{
+    const QString serial = targetSerial.isEmpty() ? ui->serialBox->currentText().trimmed() : targetSerial;
     if (serial.isEmpty()) {
         failConnectionAttempt(serial, tr("No device selected. Open Diagnostics for details."));
         outLog(tr("no device"));
@@ -988,7 +1088,12 @@ void Dialog::startServerForSelectedDevice()
     if (focusExistingDeviceWindow(serial)) {
         return;
     }
+    updateBootConfig(false);
     m_pendingConnectionSerial = serial;
+    if (m_controlWithoutDisplay) {
+        startControlOnly(serial);
+        return;
+    }
     updateConnectionStatus(tr("Starting the phone server and opening video/control channels…"));
     outLog("start server...", false);
 
@@ -1053,7 +1158,6 @@ void Dialog::startServerForSelectedDevice()
         params.codecOptions = Config::getInstance().getCodecOptions();
         params.codecName = Config::getInstance().getCodecName();
     }
-    params.scid = QRandomGenerator::global()->bounded(1, 10000) & 0x7FFFFFFF;
     params.decodeMode = ui->decodeModeBox->currentIndex();
     // Disabled widgets may remain checked from persisted settings. Advanced
     // display options are not valid for camera capture, so never copy them
@@ -1295,12 +1399,31 @@ void Dialog::refreshApps()
 
 void Dialog::on_stopServerBtn_clicked()
 {
-    if (qsc::IDeviceManage::getInstance().disconnectDevice(ui->serialBox->currentText().trimmed())) {
+    const auto serial = ui->serialBox->currentText().trimmed();
+    // A disconnected phone may already have dropped out of the device selector.
+    for (auto it = m_recoverableConnections.begin(); it != m_recoverableConnections.end();) {
+        if (it->waiting) {
+            it = m_recoverableConnections.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    cancelReconnect(serial);
+    m_pendingMirrorAudio.remove(serial);
+    if (m_connectionInProgress && !serial.isEmpty() && m_pendingConnectionSerial == serial) {
+        finishConnectionAttempt(tr("Ready to connect."));
+    }
+    if (qsc::IDeviceManage::getInstance().disconnectDevice(serial)) {
         outLog("stop server");
     }
 }
 
 void Dialog::on_wirelessConnectBtn_clicked()
+{
+    connectWirelessTransport(true);
+}
+
+void Dialog::connectWirelessTransport(bool startSession)
 {
     if (checkAdbRun()) {
         return;
@@ -1338,7 +1461,22 @@ void Dialog::on_wirelessConnectBtn_clicked()
     QStringList adbArgs;
     adbArgs << "connect";
     adbArgs << addr;
-    m_adb.execute("", adbArgs);
+    if (!startSession) {
+        m_adb.execute("", adbArgs);
+        return;
+    }
+    if (m_connectionInProgress) return;
+    beginConnectionAttempt(addr, tr("Connecting to %1…").arg(addr));
+    runDeviceOptionAdb(adbArgs, [this, addr](bool ok, const QString &output) {
+        if (!m_connectionInProgress || m_pendingConnectionSerial != addr) return;
+        if (!ok || (!output.startsWith("connected to ") && !output.startsWith("already connected to "))) {
+            if (!output.isEmpty()) outLog(output);
+            failConnectionAttempt(addr);
+            return;
+        }
+        on_updateDevice_clicked();
+        startServerForSelectedDevice(addr);
+    });
 }
 
 void Dialog::on_startAdbdBtn_clicked()
@@ -1444,6 +1582,7 @@ void Dialog::updateConnectionStatus(const QString &status)
     if (!m_connectionStatusLabel) {
         return;
     }
+    m_displayedSerial.clear();
     m_connectionStatusLabel->setText(status);
     m_connectionStatusLabel->setToolTip(status);
 }
@@ -1492,20 +1631,150 @@ QString Dialog::connectionDeviceLabel(const QString &serial)
     return nickname.isEmpty() ? serial : nickname;
 }
 
-void Dialog::requestDeviceConnection(const qsc::DeviceParams &params)
+void Dialog::requestDeviceConnection(qsc::DeviceParams params)
 {
+    MirrorAudio audio;
+    params.audioSource = qsc::AUDIO_SOURCE_NONE;
+    const auto mode = static_cast<StartupAudioMode>(ui->startAudioModeBox->currentIndex());
+    if (params.display && params.videoSource == qsc::VIDEO_SOURCE_DISPLAY && mode != StartupAudioMode::Off
+        && m_audioOutput.targetSerial().isEmpty() && m_pendingMirrorAudio.isEmpty()) {
+        const int quality = qBound(0, ui->startAudioQualityBox->currentIndex(), 4);
+        const int bitrate = startupAudioBitRates[quality];
+        audio.mode = mode;
+        audio.native = quality != 0;
+        audio.bufferMs = startupAudioBuffersMs[qBound(0, ui->startAudioBufferBox->currentIndex(), 2)];
+        if (audio.native) {
+            audio.retryParams = params;
+            params.audioSource = mode == StartupAudioMode::PlayAndMutePhone ? qsc::AUDIO_SOURCE_OUTPUT : qsc::AUDIO_SOURCE_PLAYBACK_DUP;
+            const bool useAac = bitrate > 0 && qsc::isNativeAacDecodingAvailable();
+            params.audioCodec = useAac ? QStringLiteral("aac") : QStringLiteral("raw");
+            if (useAac) {
+                params.audioBitRate = bitrate;
+            } else if (bitrate > 0) {
+                outLog(tr("AAC decoding is unavailable on this computer. Using uncompressed native audio."));
+            }
+        }
+    }
+    startDeviceConnection(params, audio);
+}
+
+void Dialog::startDeviceConnection(qsc::DeviceParams params, const MirrorAudio &audio)
+{
+    params.scid = QRandomGenerator::global()->bounded(1, 10000) & 0x7FFFFFFF;
     updateConnectionStatus(tr("Starting the phone server and opening video/control channels…"));
+    m_audioOutput.retryPhoneVolumeRestore(params.serial);
+    if (audio.mode != StartupAudioMode::Off) {
+        m_pendingMirrorAudio.insert(params.serial, audio);
+    }
+    QTcpServer controlPort;
+    if (params.controlOnly) {
+        if (!controlPort.listen(QHostAddress::LocalHost)) {
+            failConnectionAttempt(params.serial);
+            return;
+        }
+        params.localPort = controlPort.serverPort();
+        controlPort.close();
+        m_controlOnlyWindows.insert(params.serial, {});
+    }
+    rememberConnection(params);
     if (!qsc::IDeviceManage::getInstance().connectDevice(params)) {
+        m_controlOnlyWindows.remove(params.serial);
+        m_pendingMirrorAudio.remove(params.serial);
+        cancelReconnect(params.serial);
         failConnectionAttempt(params.serial);
     }
 }
 
-void Dialog::onDeviceConnected(bool success, const QString &serial, const QString &deviceName, const QSize &size)
+bool Dialog::retryNativeAudioStartup(const QString &serial, const MirrorAudio &audio, bool reachedDevice)
 {
-    if (!success) {
-        failConnectionAttempt(serial);
+    if (!audio.native || !m_connectionInProgress || m_pendingConnectionSerial != serial) {
+        return false;
+    }
+    // Retry once after DeviceManage has removed the failed connection.
+    auto retry = audio;
+    retry.native = false;
+    if (reachedDevice) {
+        retry.retryParams.startApp.clear();
+    }
+    cancelReconnect(serial);
+    QTimer::singleShot(0, this, [this, serial, retry] {
+        if (m_connectionInProgress && m_pendingConnectionSerial == serial) {
+            // The failed Forward session can still be removing its ADB mapping.
+            QTcpServer localPort;
+            if (!localPort.listen(QHostAddress::LocalHost)) {
+                failConnectionAttempt(serial);
+                return;
+            }
+            auto params = retry.retryParams;
+            params.localPort = localPort.serverPort();
+            localPort.close();
+            outLog(tr("Native audio is unavailable on %1. Switching to sndcpy.").arg(serial));
+            startDeviceConnection(params, retry);
+        }
+    });
+    return true;
+}
+
+void Dialog::startMirrorSndcpy(const QString &serial, const MirrorAudio &audio)
+{
+    if (m_audioOutput.targetSerial().isEmpty() &&
+        m_audioOutput.start(serial, sndcpyPort, audio.mode == StartupAudioMode::PlayAndMutePhone, audio.bufferMs)) {
+        m_mirrorAudioSerial = serial;
+    }
+}
+
+void Dialog::startMirrorNativeAudio(const QPointer<qsc::IDevice> &device, const MirrorAudio &audio)
+{
+    const QString serial = device->getSerial();
+    if (!m_audioOutput.startNative(serial, audio.bufferMs)) {
+        device->stopNativeAudio();
+        outLog(tr("Could not start audio output on the computer."));
         return;
     }
+    m_mirrorAudioSerial = serial;
+    connect(device, &qsc::IDevice::nativeAudioPcm, this, [this, serial](const QByteArray &pcm) {
+        m_audioOutput.pushNativePcm(serial, pcm);
+    });
+    connect(device, &qsc::IDevice::nativeAudioFailed, this, [this, device, serial, audio] {
+        if (!device || m_mirrorAudioSerial != serial || !m_audioOutput.isNative()) {
+            return;
+        }
+        device->stopNativeAudio();
+        m_mirrorAudioSerial.clear();
+        m_audioOutput.stop();
+        outLog(tr("Native audio is unavailable on %1. Switching to sndcpy.").arg(serial));
+        startMirrorSndcpy(serial, audio);
+    }, Qt::QueuedConnection);
+}
+
+void Dialog::onDeviceConnected(bool success, const QString &serial, const QString &deviceName, const QSize &size)
+{
+    if (m_controlOnlyWindows.contains(serial)) {
+        const auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
+        if (!success || !device) {
+            m_controlOnlyWindows.remove(serial);
+            cancelReconnect(serial);
+            failConnectionAttempt(serial);
+            return;
+        }
+        auto *window = new ControlOnlyWindow(device, this);
+        m_controlOnlyWindows.insert(serial, window);
+        connect(window, &ControlOnlyWindow::manualDisconnect, this, [this, serial] { cancelReconnect(serial); });
+        auto session = m_recoverableConnections.find(serial);
+        if (session != m_recoverableConnections.end()) session->connected = true;
+        window->show();
+        finishConnectionAttempt(tr("Control without display connected to %1.").arg(connectionDeviceLabel(serial)));
+        return;
+    }
+    if (!success) {
+        const MirrorAudio audio = m_pendingMirrorAudio.take(serial);
+        cancelReconnect(serial);
+        if (!retryNativeAudioStartup(serial, audio, false)) {
+            failConnectionAttempt(serial);
+        }
+        return;
+    }
+    const MirrorAudio audio = m_pendingMirrorAudio.value(serial);
 
     const QString displayName = deviceName.trimmed().isEmpty() ? connectionDeviceLabel(serial) : deviceName.trimmed();
     if (m_connectionInProgress && m_pendingConnectionSerial == serial) {
@@ -1514,15 +1783,29 @@ void Dialog::onDeviceConnected(bool success, const QString &serial, const QStrin
 
     auto videoForm = new VideoForm(ui->framelessCheck->isChecked(), Config::getInstance().getSkin(), ui->showToolbar->isChecked(), ui->decodeModeBox->currentIndex());
     videoForm->setSerial(serial);
+    connect(videoForm, &VideoForm::manualCloseRequested, this, [this, serial] {
+        m_pendingMirrorAudio.remove(serial);
+        cancelReconnect(serial);
+    });
 
     auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
     if (!device) {
+        m_pendingMirrorAudio.remove(serial);
         videoForm->deleteLater();
         failConnectionAttempt(serial);
         return;
     }
+    auto usb = m_recoverableConnections.find(serial);
+    if (usb != m_recoverableConnections.end()) {
+        usb->connected = true;
+    }
     device->setUserData(static_cast<void*>(videoForm));
     device->registerDeviceObserver(videoForm);
+    if (audio.native) {
+        startMirrorNativeAudio(device, audio);
+    } else if (audio.mode != StartupAudioMode::Off) {
+        startMirrorSndcpy(serial, audio);
+    }
     videoForm->showFPS(ui->fpsCheck->isChecked());
 
     if (ui->alwaysTopCheck->isChecked()) {
@@ -1544,16 +1827,26 @@ void Dialog::onDeviceConnected(bool success, const QString &serial, const QStrin
     }
 
     QPointer<VideoForm> videoFormPointer(videoForm);
-    const auto showMirror = [this, videoFormPointer, serial, displayName]() {
-        if (!videoFormPointer) {
+    const bool maximized = Config::getInstance().wasVideoWindowMaximized(serial);
+    const auto showMirror = [this, videoFormPointer, serial, displayName, maximized]() {
+        const auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
+        if (!videoFormPointer || !device || device->getUserData() != videoFormPointer.data()) {
             return;
         }
-        videoFormPointer->show();
+        m_pendingMirrorAudio.remove(serial);
+        if (maximized) {
+            videoFormPointer->showMaximized();
+        } else {
+            videoFormPointer->show();
+        }
+        m_displayingDevices.append(qMakePair(serial, displayName));
         const QString status = tr("Now displaying %1 (%2).").arg(displayName).arg(serial);
         if (m_connectionInProgress && m_pendingConnectionSerial == serial) {
             finishConnectionAttempt(status);
+            m_displayedSerial = serial;
         } else if (!m_connectionInProgress) {
             updateConnectionStatus(status);
+            m_displayedSerial = serial;
         }
     };
 
@@ -1569,8 +1862,52 @@ void Dialog::onDeviceConnected(bool success, const QString &serial, const QStrin
 
 void Dialog::onDeviceDisconnected(QString serial)
 {
+    const bool controlOnly = m_controlOnlyWindows.contains(serial);
+    if (controlOnly) {
+        const auto window = m_controlOnlyWindows.take(serial);
+        if (window) {
+            window->deviceDisconnected();
+        }
+        if (!m_connectionInProgress) {
+            updateConnectionStatus(tr("Control without display disconnected."));
+        }
+    }
+    const auto audio = m_pendingMirrorAudio.take(serial);
+    if (m_mirrorAudioSerial == serial) {
+        m_mirrorAudioSerial.clear();
+        if (m_audioOutput.targetSerial() == serial) {
+            m_audioOutput.stop();
+        }
+    }
+    auto usb = m_recoverableConnections.find(serial);
+    if (usb != m_recoverableConnections.end()) {
+        if (usb->connected && usb->transportConfirmed && Config::getInstance().reconnectUsbMirror()) {
+            usb->connected = false;
+            usb->waiting = true;
+            usb->reconnectDeadline = QDeadlineTimer(30000);
+        } else {
+            cancelReconnect(serial);
+        }
+    }
+    if (controlOnly) return;
     if (m_connectionInProgress && m_pendingConnectionSerial == serial) {
-        failConnectionAttempt(serial);
+        if (!retryNativeAudioStartup(serial, audio, true)) {
+            failConnectionAttempt(serial);
+        }
+    }
+    for (int i = m_displayingDevices.size() - 1; i >= 0; --i) {
+        if (m_displayingDevices.at(i).first == serial) {
+            m_displayingDevices.removeAt(i);
+        }
+    }
+    if (!m_connectionInProgress && m_displayedSerial == serial) {
+        if (m_displayingDevices.isEmpty()) {
+            updateConnectionStatus(tr("Ready to connect."));
+        } else {
+            const auto &remaining = m_displayingDevices.constLast();
+            updateConnectionStatus(tr("Now displaying %1 (%2).").arg(remaining.second, remaining.first));
+            m_displayedSerial = remaining.first;
+        }
     }
     GroupController::instance().removeDevice(serial);
     auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
@@ -1595,6 +1932,18 @@ void Dialog::on_wirelessDisConnectBtn_clicked()
     const QString port = ui->devicePortEdt->currentText().trimmed();
     if (!addr.isEmpty() && !port.isEmpty()) {
         addr += QLatin1Char(':') + port;
+    }
+    if (!addr.isEmpty() && port.isEmpty()) {
+        const QString defaultPort = ui->devicePortEdt->lineEdit()->placeholderText().trimmed();
+        if (!defaultPort.isEmpty()) addr += QLatin1Char(':') + defaultPort;
+    }
+    if (addr.isEmpty()) {
+        const auto serials = m_recoverableConnections.keys();
+        for (const auto &serial : serials) {
+            if (DeviceOptionState::isWirelessSerial(serial)) cancelReconnect(serial);
+        }
+    } else {
+        cancelReconnect(addr);
     }
     outLog("wireless disconnect...", false);
     QStringList adbArgs;
@@ -1623,6 +1972,7 @@ void Dialog::on_adbCommandBtn_clicked()
 
 void Dialog::on_stopAdbBtn_clicked()
 {
+    cancelReconnect();
     m_adb.kill();
 }
 
@@ -1633,6 +1983,11 @@ void Dialog::on_clearOut_clicked()
 
 void Dialog::on_stopAllServerBtn_clicked()
 {
+    cancelReconnect();
+    m_pendingMirrorAudio.clear();
+    if (m_connectionInProgress && !m_pendingConnectionSerial.isEmpty()) {
+        finishConnectionAttempt(tr("Ready to connect."));
+    }
     qsc::IDeviceManage::getInstance().disconnectAllDevice();
 }
 
@@ -1696,30 +2051,28 @@ void Dialog::on_usbConnectBtn_clicked()
 
 int Dialog::findDeviceFromeSerialBox(bool wifi)
 {
-    QString regStr = "\\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\:([0-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\b";
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    QRegExp regIP(regStr);
-#else
-    QRegularExpression regIP(regStr);
-#endif
-    for (int i = 0; i < ui->serialBox->count(); ++i) {
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-        bool isWifi = regIP.exactMatch(ui->serialBox->itemText(i));
-#else
-        bool isWifi = regIP.match(ui->serialBox->itemText(i)).hasMatch();
-#endif
-        bool found = wifi ? isWifi : !isWifi;
-        if (found) {
-            return i;
-        }
+    const auto matches = [this, wifi](int index) {
+        const QString serial = ui->serialBox->itemText(index);
+        return !serial.isEmpty() && !serial.startsWith("emulator-")
+            && DeviceOptionState::isWirelessSerial(serial) == wifi;
+    };
+    const int selected = ui->serialBox->currentIndex();
+    if (selected >= 0 && matches(selected)) return selected;
+    for (int index = 0; index < ui->serialBox->count(); ++index) {
+        if (matches(index)) return index;
     }
-
     return -1;
 }
 
 void Dialog::on_wifiConnectBtn_clicked()
 {
     if (m_connectionInProgress) {
+        return;
+    }
+    const int existing = findDeviceFromeSerialBox(true);
+    if (existing >= 0) {
+        ui->serialBox->setCurrentIndex(existing);
+        on_startServerBtn_clicked();
         return;
     }
     beginConnectionAttempt(QString(), tr("Preparing wireless connection…"));
@@ -1749,7 +2102,7 @@ void Dialog::on_wifiConnectBtn_clicked()
     delayMs(1000);
 
     updateConnectionStatus(tr("Connecting to the phone over Wi-Fi…"));
-    on_wirelessConnectBtn_clicked();
+    connectWirelessTransport(false);
     delayMs(2000);
 
     updateConnectionStatus(tr("Discovering the wireless phone connection…"));
@@ -1771,13 +2124,12 @@ void Dialog::on_wifiConnectBtn_clicked()
     startServerForSelectedDevice();
 }
 
-void Dialog::on_connectedPhoneList_itemDoubleClicked(QListWidgetItem *item)
+void Dialog::on_connectedPhoneList_itemClicked(QListWidgetItem *item)
 {
-    Q_UNUSED(item);
     if (m_connectionInProgress) {
         return;
     }
-    ui->serialBox->setCurrentIndex(ui->connectedPhoneList->currentRow());
+    ui->serialBox->setCurrentIndex(ui->connectedPhoneList->row(item));
     on_startServerBtn_clicked();
 }
 
@@ -1840,11 +2192,36 @@ void Dialog::on_startAudioBtn_clicked()
         return;
     }
 
-    m_audioOutput.start(ui->serialBox->currentText(), 28200);
+    if (m_audioOutput.isNative() || !m_pendingMirrorAudio.isEmpty()) {
+        stopAudio();
+    }
+    if (m_audioOutput.start(ui->serialBox->currentText(), sndcpyPort)) {
+        m_mirrorAudioSerial.clear();
+    }
 }
 
 void Dialog::on_stopAudioBtn_clicked()
 {
+    stopAudio();
+}
+
+void Dialog::stopAudio()
+{
+    auto &deviceManager = qsc::IDeviceManage::getInstance();
+    if (m_audioOutput.isNative()) {
+        if (auto device = deviceManager.getDevice(m_audioOutput.targetSerial())) {
+            device->stopNativeAudio();
+        }
+    }
+    for (auto it = m_pendingMirrorAudio.cbegin(); it != m_pendingMirrorAudio.cend(); ++it) {
+        if (it->native) {
+            if (auto device = deviceManager.getDevice(it.key())) {
+                device->stopNativeAudio();
+            }
+        }
+    }
+    m_pendingMirrorAudio.clear();
+    m_mirrorAudioSerial.clear();
     m_audioOutput.stop();
 }
 
@@ -1854,7 +2231,7 @@ void Dialog::on_installSndcpyBtn_clicked()
         qWarning() << "No device is connected!";
         return;
     }
-    m_audioOutput.installonly(ui->serialBox->currentText(), 28200);
+    m_audioOutput.installonly(ui->serialBox->currentText(), sndcpyPort);
 }
 
 void Dialog::on_autoUpdatecheckBox_toggled(bool checked)

@@ -3,6 +3,43 @@
 <TS version="2.1" language="zh_CN">
 <context>
     <name>Dialog</name>
+    <message><source>Control with display</source><translation>画面付き控制</translation></message>
+    <message><source>Control without display</source><translation>无画面控制</translation></message>
+    <message><source>Control without display connected to %1.</source><translation>已连接 %1，启用无画面控制。</translation></message>
+    <message><source>Control without display disconnected.</source><translation>无画面控制已断开。</translation></message>
+    <message><source>Restore session after connection returns</source><translation>连接恢复后还原会话</translation></message>
+    <message><source>Reconnecting to %1…</source><translation>正在重新连接 %1…</translation></message>
+    <message><source>Sensor privacy depends on the phone's Android build and permissions.</source><translation>传感器隐私取决于 Android 版本和权限。</translation></message>
+    <message><source>This phone does not expose a supported global Sensors Off control.</source><translation>此手机不提供受支持的全局传感器开关。</translation></message>
+    <message><source>Android denied permission to change global sensor privacy.</source><translation>Android 拒绝更改全局传感器隐私的权限。</translation></message>
+    <message>
+        <source>USB control only</source>
+        <translation>仅通过 USB 控制</translation>
+    </message>
+    <message>
+        <source>USB control is already connected.</source>
+        <translation>USB 控制已连接。</translation>
+    </message>
+    <message>
+        <source>Looking for a USB phone…</source>
+        <translation>正在查找 USB 手机…</translation>
+    </message>
+    <message>
+        <source>Connect one USB phone to use control only.</source>
+        <translation>请通过 USB 连接一部手机。</translation>
+    </message>
+    <message>
+        <source>Disconnect this phone's mirror before starting control only.</source>
+        <translation>请先断开此手机的投屏。</translation>
+    </message>
+    <message>
+        <source>USB control connected to %1.</source>
+        <translation>已通过 USB 连接到 %1。</translation>
+    </message>
+    <message>
+        <source>USB control disconnected.</source>
+        <translation>USB 控制已断开。</translation>
+    </message>
     <message>
         <source>Connections</source>
         <translation>连接</translation>
@@ -479,9 +516,120 @@
         <source>No wireless device found.</source>
         <translation>未找到无线设备。</translation>
     </message>
+    <message>
+        <source>Reopen mirror after USB reconnect</source>
+        <translation>USB 重连后重新打开投屏</translation>
+    </message>
+    <message>
+        <source>Reconnecting to %1 over USB…</source>
+        <translation>正在通过 USB 重新连接 %1…</translation>
+    </message>
+    <message>
+        <source>Sensor privacy</source>
+        <translation>传感器隐私</translation>
+    </message>
+    <message>
+        <source>Turn sensors off</source>
+        <translation>关闭传感器</translation>
+    </message>
+    <message>
+        <source>Turn sensors on</source>
+        <translation>开启传感器</translation>
+    </message>
+    <message>
+        <source>Select a device.</source>
+        <translation>请选择设备。</translation>
+    </message>
+    <message>
+        <source>The phone rejected the Sensors Off command.</source>
+        <translation>手机拒绝了传感器关闭命令。</translation>
+    </message>
+    <message>
+        <source>Sensor changes use the Redmi Note 9S Android 12 profile. Status checks are read-only.</source>
+        <translation>更改传感器设置时使用 Redmi Note 9S 的 Android 12 配置。状态检查为只读操作。</translation>
+    </message>
+    <message>
+        <source>Could not identify the phone's Android build.</source>
+        <translation>无法识别此手机的 Android 版本。</translation>
+    </message>
+    <message>
+        <source>Sensor changes are available only on the verified Redmi Note 9S Android 12 profile.</source>
+        <translation>仅在已验证的 Redmi Note 9S Android 12 配置下可更改传感器设置。</translation>
+    </message>
+    <message>
+        <source>Check status</source>
+        <translation>检查状态</translation>
+    </message>
+    <message>
+        <source>Sensors Off is active.</source>
+        <translation>传感器关闭模式已启用。</translation>
+    </message>
+    <message>
+        <source>Sensor access is not blocked globally.</source>
+        <translation>传感器访问未被全局阻止。</translation>
+    </message>
+    <message>
+        <source>Sensor privacy differs between Android users.</source>
+        <translation>不同 Android 用户的传感器隐私状态不同。</translation>
+    </message>
+    <message>
+        <source>Android denied access to the sensor privacy status.</source>
+        <translation>Android 拒绝读取传感器隐私状态。</translation>
+    </message>
+    <message>
+        <source>Sensor privacy service is unavailable on this phone.</source>
+        <translation>此手机不提供传感器隐私服务。</translation>
+    </message>
+    <message>
+        <source>Could not read the Sensors Off state on this phone.</source>
+        <translation>无法读取此手机的传感器关闭状态。</translation>
+    </message>
+    <message>
+        <source>Command accepted. %1</source>
+        <translation>命令已接受。%1</translation>
+    </message>
+    <message>
+        <source>The reported state did not match the request. %1</source>
+        <translation>报告的状态与请求不符。%1</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Native audio is unavailable on %1. Switching to sndcpy.</source>
+        <translation>%1 不支持内置音频传输。正在切换到 sndcpy。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Could not start audio output on the computer.</source>
+        <translation>无法在电脑上启动音频输出。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>AAC decoding is unavailable on this computer. Using uncompressed native audio.</source>
+        <translation>此电脑无法解码 AAC。将使用无压缩的原生 PCM 音频。</translation>
+    </message>
 </context>
 <context>
     <name>KeyMapEditor</name>
+    <message>
+        <source>Move and sprint while the pointer is visible</source>
+        <translation>指针可见时允许移动和冲刺</translation>
+    </message>
+    <message>
+        <source>Apply keymap in</source>
+        <translation>键位应用方向</translation>
+    </message>
+    <message>
+        <source>Landscape and portrait</source>
+        <translation>横屏和竖屏</translation>
+    </message>
+    <message>
+        <source>Landscape only</source>
+        <translation>仅横屏</translation>
+    </message>
+    <message>
+        <source>Portrait only</source>
+        <translation>仅竖屏</translation>
+    </message>
     <message>
         <source>Walk to joystick edge</source>
         <translation>行走至摇杆边缘</translation>
@@ -717,6 +865,62 @@
     <message>
         <source>Add at least one tap to control %1.</source>
         <translation>请为控件 %1 添加至少一次点击。</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>开火</translation>
+    </message>
+    <message>
+        <source>Random touch inside marker</source>
+        <translation>在标记内随机触摸</translation>
+    </message>
+    <message>
+        <source>Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls.</source>
+        <translation>将整个标记放在游戏按钮上。如果标记与相邻控件重叠，随机触摸可能触发它们。</translation>
+    </message>
+    <message>
+        <source>Move touch while firing</source>
+        <translation>开火时移动触点</translation>
+    </message>
+    <message>
+        <source>Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position.</source>
+        <translation>移动触点可能改变瞄准方向或拖动游戏按钮。关闭此选项可保持初始触点位置。</translation>
+    </message>
+    <message>
+        <source>Random mouse-look start area</source>
+        <translation>鼠标视角的随机起点区域</translation>
+    </message>
+    <message>
+        <source>Drag the rectangle edges to resize the touch start area.</source>
+        <translation>拖动矩形边缘可调整触摸起点区域的大小。</translation>
+    </message>
+    <message>
+        <source>Random free-look start</source>
+        <translation>自由视角的随机触点</translation>
+    </message>
+    <message>
+        <source>Vary joystick touch path</source>
+        <translation>变化摇杆触摸轨迹</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>游戏时仅显示按键名称</translation>
+    </message>
+    <message>
+        <source>Remove the selected control from this mapping?</source>
+        <translation>从此映射中删除选中的控件？</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Free look size (%)</source>
+        <translation>自由视角大小 (%)</translation>
     </message>
 </context>
 <context>
@@ -1007,6 +1211,16 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</source
 </context>
 <context>
     <name>VideoForm</name>
+    <message><source>Typing enabled</source><translation>已启用输入</translation></message>
+    <message><source>Typing disabled</source><translation>已禁用输入</translation></message>
+    <message>
+        <source>Buttons</source>
+        <translation>按键</translation>
+    </message>
+    <message>
+        <source>Move editor to the other side</source>
+        <translation>将编辑器移到另一侧</translation>
+    </message>
     <message>
         <source>Phone window opacity (%1%)</source>
         <translation>手机窗口不透明度 (%1%)</translation>
@@ -1082,6 +1296,14 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</source
     <message>
         <source>file does not exist</source>
         <translation>文件不存在</translation>
+    </message>
+    <message>
+        <source>Discard changes</source>
+        <translation>放弃更改</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1529,215 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</source
     <message>
         <source>Encoder Settings...</source>
         <translation>编码器设置...</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="465"/>
+        <source>Audio mode</source>
+        <translation>音频模式</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="476"/>
+        <source>No audio</source>
+        <translation>无音频</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="481"/>
+        <source>Play on computer</source>
+        <translation>在电脑播放</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="486"/>
+        <source>Play on computer and mute phone</source>
+        <translation>在电脑播放并将手机静音</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="491"/>
+        <source>Audio quality</source>
+        <translation>音频质量</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="501"/>
+        <source>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</source>
+        <translation>选择原生 AAC、无压缩 PCM 或 sndcpy 兼容模式。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="505"/>
+        <source>Compatibility (sndcpy)</source>
+        <translation>兼容模式 (sndcpy)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="510"/>
+        <source>Economy (AAC, 64 kbps)</source>
+        <translation>节省流量 (AAC, 64 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="515"/>
+        <source>Balanced (AAC, 96 kbps)</source>
+        <translation>均衡 (AAC, 96 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="520"/>
+        <source>High (AAC, 160 kbps)</source>
+        <translation>高音质 (AAC, 160 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="525"/>
+        <source>Uncompressed (native PCM)</source>
+        <translation>无压缩（原生 PCM）</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="528"/>
+        <source>Playback buffer</source>
+        <translation>播放缓冲</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="538"/>
+        <source>A smaller playback buffer reduces delay and may cause audio dropouts.</source>
+        <translation>较小的播放缓冲区可降低延迟，也可能导致声音短暂中断。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="542"/>
+        <source>Low delay (80 ms)</source>
+        <translation>低延迟 (80 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="547"/>
+        <source>Balanced (110 ms)</source>
+        <translation>均衡 (110 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="552"/>
+        <source>Stable (150 ms)</source>
+        <translation>稳定 (150 ms)</translation>
+    </message>
+</context>
+<context>
+    <name>ControlOnlyWindow</name>
+    <message><source>Select a game keymap for the current phone orientation. Esc releases control.</source><translation>请选择与当前手机方向匹配的游戏键位。按 Esc 退出控制。</translation></message>
+    <message><source>Game pointer</source><translation>游戏指针</translation></message>
+    <message><source>Android browsing pointer</source><translation>安卓浏览指针</translation></message>
+    <message>
+        <source>Pointer speed (%1%)</source>
+        <translation>指针速度（%1%）</translation>
+    </message>
+    <message>
+        <source>Edit on phone</source>
+        <translation>在手机上编辑</translation>
+    </message>
+    <message>
+        <source>Could not open the phone editor. Install the companion app and allow its overlay.</source>
+        <translation>无法打开手机编辑器。请安装配套应用并允许其显示在其他应用上层。</translation>
+    </message>
+    <message>
+        <source>Control only</source>
+        <translation>仅控制</translation>
+    </message>
+    <message>
+        <source>No keymap</source>
+        <translation>无键位映射</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>横屏</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>竖屏</translation>
+    </message>
+    <message>
+        <source>Game keymap</source>
+        <translation>游戏键位</translation>
+    </message>
+    <message>
+        <source>Game orientation</source>
+        <translation>游戏屏幕方向</translation>
+    </message>
+    <message>
+        <source>Capture mouse and keyboard</source>
+        <translation>捕获鼠标和键盘</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>断开连接</translation>
+    </message>
+    <message>
+        <source>Control released.</source>
+        <translation>控制已交还电脑。</translation>
+    </message>
+    <message>
+        <source>Game mapping active. Ctrl switches to the phone pointer. Esc releases control.</source>
+        <translation>游戏键位已启用。Ctrl 切换手机指针，Esc 释放控制。</translation>
+    </message>
+    <message>
+        <source>Phone pointer active. Ctrl switches to the game mapping. Esc releases control.</source>
+        <translation>手机指针已启用。Ctrl 切换游戏键位，Esc 释放控制。</translation>
+    </message>
+    <message>
+        <source>Could not capture the mouse.</source>
+        <translation>无法捕获鼠标。</translation>
+    </message>
+    <message>
+        <source>Could not start the phone pointer.</source>
+        <translation>无法启动手机指针。</translation>
+    </message>
+    <message>
+        <source>Select a game keymap before switching to gameplay. Esc releases control.</source>
+        <translation>切换到游戏前请选择游戏键位。Esc 释放控制。</translation>
+    </message>
+    <message>
+        <source>Phone orientation does not match the game setting, or its size is unavailable. Esc releases control.</source>
+        <translation>手机方向与设置不符，或无法获取屏幕尺寸。Esc 释放控制。</translation>
+    </message>
+    <message>
+        <source>Could not load the game keymap. Esc releases control.</source>
+        <translation>无法加载游戏键位。Esc 释放控制。</translation>
+    </message>
+</context>
+<context>
+    <name>PhoneKeymapSession</name>
+    <message>
+        <source>Phone editor startup timed out. Check the USB connection and overlay permission.</source>
+        <translation type="unfinished">Phone editor startup timed out. Check the USB connection and overlay permission.</translation>
+    </message>
+    <message>
+        <source>Could not create the USB connection to the phone editor.</source>
+        <translation type="unfinished">Could not create the USB connection to the phone editor.</translation>
+    </message>
+    <message>
+        <source>Could not start ADB for the phone editor.</source>
+        <translation type="unfinished">Could not start ADB for the phone editor.</translation>
+    </message>
+    <message>
+        <source>Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</source>
+        <translation type="unfinished">Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone editor. Check the USB connection.</source>
+        <translation type="unfinished">Could not start the phone editor. Check the USB connection.</translation>
+    </message>
+    <message>
+        <source>The phone editor APK is missing from this QtScrcpy package.</source>
+        <translation type="unfinished">The phone editor APK is missing from this QtScrcpy package.</translation>
+    </message>
+    <message>
+        <source>Installing the phone editor. Check the phone for an installation prompt.</source>
+        <translation type="unfinished">Installing the phone editor. Check the phone for an installation prompt.</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor…</source>
+        <translation type="unfinished">Opening the phone editor…</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor. Allow display over other apps if Android asks.</source>
+        <translation type="unfinished">Opening the phone editor. Allow display over other apps if Android asks.</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor overlay permission…</source>
+        <translation type="unfinished">Checking the phone editor overlay permission…</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor…</source>
+        <translation type="unfinished">Checking the phone editor…</translation>
     </message>
 </context>
 </TS>

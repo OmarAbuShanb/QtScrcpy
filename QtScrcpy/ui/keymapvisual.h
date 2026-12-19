@@ -12,7 +12,12 @@ class QSize;
 
 namespace KeyMapVisual
 {
-enum class Kind { Tap, DoubleTap, TimedTap, Swipe, SwipeEnd, Joystick, Sprint, MouseLook, FreeLook, AndroidKey, Unknown };
+enum class Kind { Tap, Fire, DoubleTap, TimedTap, Swipe, SwipeEnd, Joystick, Sprint, MouseLook, FreeLook, AndroidKey, WheelScroll, WheelZoom, Unknown };
+
+inline bool isArea(Kind kind)
+{
+    return kind == Kind::MouseLook || kind == Kind::WheelScroll || kind == Kind::WheelZoom;
+}
 
 struct Appearance
 {

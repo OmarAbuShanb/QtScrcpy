@@ -21,6 +21,12 @@ ToolForm::ToolForm(VideoForm *videoForm) : QWidget(videoForm), ui(new Ui::ToolFo
 {
     ui->setupUi(this);
 
+    // The video owns gameplay focus. Toolbar mouse actions and shortcuts are independent.
+    setFocusPolicy(Qt::NoFocus);
+    for (auto *button : findChildren<QAbstractButton *>()) {
+        button->setFocusPolicy(Qt::NoFocus);
+    }
+
     //setWindowFlags(windowFlags() & ~Qt::WindowMinMaxButtonsHint);
 
     updateGroupControl();
@@ -29,6 +35,7 @@ ToolForm::ToolForm(VideoForm *videoForm) : QWidget(videoForm), ui(new Ui::ToolFo
     ui->verticalLayout->setContentsMargins(6, 8, 6, 8);
     ui->verticalLayout->setSpacing(4);
     auto *opacity = new QPushButton(this);
+    opacity->setFocusPolicy(Qt::NoFocus);
     opacity->setMenu(new QMenu(opacity));
     opacity->setAccessibleName(VideoForm::tr("Phone window opacity (%1%)").arg(100));
     opacity->setToolTip(opacity->accessibleName());

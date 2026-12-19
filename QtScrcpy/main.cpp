@@ -257,6 +257,11 @@ QtMsgType covertLogLevel(const QString &logLevel)
 
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
+    if (qstrcmp(context.category, "qtscrcpy.mouselook.trace") == 0) {
+        fprintf(stderr, "%s: %s\n", context.category, qPrintable(msg));
+        return;
+    }
+
     QString outputMsg;
     
 #ifdef ENABLE_DETAILED_LOGS

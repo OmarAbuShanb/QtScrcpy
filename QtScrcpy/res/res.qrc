@@ -3,6 +3,8 @@
         <file>font/fontawesome-webfont.ttf</file>
         <file>image/videoform/phone-h.png</file>
         <file>image/videoform/phone-v.png</file>
+        <file>image/videoform/keyboard.svg</file>
+        <file>image/videoform/keyboard_off.svg</file>
         <file>qss/psblack.css</file>
         <file>qss/modern.qss</file>
         <file>qss/dark.qss</file>

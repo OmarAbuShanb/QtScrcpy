@@ -22,7 +22,7 @@ QWidget#ToolForm { background: #20262d; border: 1px solid #343c45; border-radius
 QWidget#ToolForm QPushButton { background: transparent; border: 1px solid transparent; padding: 0; }
 QWidget#ToolForm QPushButton:hover { background: #313b43; border-color: #3c4a40; }
 QWidget#videoForm { background: #181c21; }
-QWidget#keyMapPane { background: #20262d; border: 1px solid #37414b; border-radius: 9px; }
+QWidget#keyMapPane { background: #20262d; border: 1px solid #37414b; border-radius: 0; }
 QSlider::groove:horizontal { height: 5px; background: #38433b; border-radius: 2px; }
 QSlider::handle:horizontal { width: 15px; height: 15px; margin: -5px 0; background: #70a87e; border: 1px solid #477d59; border-radius: 8px; }
 QToolTip { background: #252c33; color: #f4f6f8; border: 1px solid #3a444e; padding: 5px; }

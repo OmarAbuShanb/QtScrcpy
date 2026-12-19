@@ -3,6 +3,43 @@
 <TS version="2.1" language="en_US">
 <context>
     <name>Dialog</name>
+    <message><source>Control with display</source><translation>Control with display</translation></message>
+    <message><source>Control without display</source><translation>Control without display</translation></message>
+    <message><source>Control without display connected to %1.</source><translation>Control without display connected to %1.</translation></message>
+    <message><source>Control without display disconnected.</source><translation>Control without display disconnected.</translation></message>
+    <message><source>Restore session after connection returns</source><translation>Restore session after connection returns</translation></message>
+    <message><source>Reconnecting to %1…</source><translation>Reconnecting to %1…</translation></message>
+    <message><source>Sensor privacy depends on the phone's Android build and permissions.</source><translation>Sensor privacy depends on the phone's Android build and permissions.</translation></message>
+    <message><source>This phone does not expose a supported global Sensors Off control.</source><translation>This phone does not expose a supported global Sensors Off control.</translation></message>
+    <message><source>Android denied permission to change global sensor privacy.</source><translation>Android denied permission to change global sensor privacy.</translation></message>
+    <message>
+        <source>USB control only</source>
+        <translation>USB control only</translation>
+    </message>
+    <message>
+        <source>USB control is already connected.</source>
+        <translation>USB control is already connected.</translation>
+    </message>
+    <message>
+        <source>Looking for a USB phone…</source>
+        <translation>Looking for a USB phone…</translation>
+    </message>
+    <message>
+        <source>Connect one USB phone to use control only.</source>
+        <translation>Connect one USB phone to use control only.</translation>
+    </message>
+    <message>
+        <source>Disconnect this phone's mirror before starting control only.</source>
+        <translation>Disconnect this phone's mirror before starting control only.</translation>
+    </message>
+    <message>
+        <source>USB control connected to %1.</source>
+        <translation>USB control connected to %1.</translation>
+    </message>
+    <message>
+        <source>USB control disconnected.</source>
+        <translation>USB control disconnected.</translation>
+    </message>
     <message>
         <source>Connections</source>
         <translation>Connections</translation>
@@ -479,9 +516,120 @@
         <source>No wireless device found.</source>
         <translation>No wireless device found.</translation>
     </message>
+    <message>
+        <source>Reopen mirror after USB reconnect</source>
+        <translation>Reopen mirror after USB reconnect</translation>
+    </message>
+    <message>
+        <source>Reconnecting to %1 over USB…</source>
+        <translation>Reconnecting to %1 over USB…</translation>
+    </message>
+    <message>
+        <source>Sensor privacy</source>
+        <translation>Sensor privacy</translation>
+    </message>
+    <message>
+        <source>Turn sensors off</source>
+        <translation>Turn sensors off</translation>
+    </message>
+    <message>
+        <source>Turn sensors on</source>
+        <translation>Turn sensors on</translation>
+    </message>
+    <message>
+        <source>Select a device.</source>
+        <translation>Select a device.</translation>
+    </message>
+    <message>
+        <source>The phone rejected the Sensors Off command.</source>
+        <translation>The phone rejected the Sensors Off command.</translation>
+    </message>
+    <message>
+        <source>Sensor changes use the Redmi Note 9S Android 12 profile. Status checks are read-only.</source>
+        <translation>Sensor changes use the Redmi Note 9S Android 12 profile. Status checks are read-only.</translation>
+    </message>
+    <message>
+        <source>Could not identify the phone's Android build.</source>
+        <translation>Could not identify the phone's Android build.</translation>
+    </message>
+    <message>
+        <source>Sensor changes are available only on the verified Redmi Note 9S Android 12 profile.</source>
+        <translation>Sensor changes are available only on the verified Redmi Note 9S Android 12 profile.</translation>
+    </message>
+    <message>
+        <source>Check status</source>
+        <translation>Check status</translation>
+    </message>
+    <message>
+        <source>Sensors Off is active.</source>
+        <translation>Sensors Off is active.</translation>
+    </message>
+    <message>
+        <source>Sensor access is not blocked globally.</source>
+        <translation>Sensor access is not blocked globally.</translation>
+    </message>
+    <message>
+        <source>Sensor privacy differs between Android users.</source>
+        <translation>Sensor privacy differs between Android users.</translation>
+    </message>
+    <message>
+        <source>Android denied access to the sensor privacy status.</source>
+        <translation>Android denied access to the sensor privacy status.</translation>
+    </message>
+    <message>
+        <source>Sensor privacy service is unavailable on this phone.</source>
+        <translation>Sensor privacy service is unavailable on this phone.</translation>
+    </message>
+    <message>
+        <source>Could not read the Sensors Off state on this phone.</source>
+        <translation>Could not read the Sensors Off state on this phone.</translation>
+    </message>
+    <message>
+        <source>Command accepted. %1</source>
+        <translation>Command accepted. %1</translation>
+    </message>
+    <message>
+        <source>The reported state did not match the request. %1</source>
+        <translation>The reported state did not match the request. %1</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Native audio is unavailable on %1. Switching to sndcpy.</source>
+        <translation>Native audio is unavailable on %1. Switching to sndcpy.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Could not start audio output on the computer.</source>
+        <translation>Could not start audio output on the computer.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>AAC decoding is unavailable on this computer. Using uncompressed native audio.</source>
+        <translation>AAC decoding is unavailable on this computer. Using uncompressed native audio.</translation>
+    </message>
 </context>
 <context>
     <name>KeyMapEditor</name>
+    <message>
+        <source>Move and sprint while the pointer is visible</source>
+        <translation>Move and sprint while the pointer is visible</translation>
+    </message>
+    <message>
+        <source>Apply keymap in</source>
+        <translation>Apply keymap in</translation>
+    </message>
+    <message>
+        <source>Landscape and portrait</source>
+        <translation>Landscape and portrait</translation>
+    </message>
+    <message>
+        <source>Landscape only</source>
+        <translation>Landscape only</translation>
+    </message>
+    <message>
+        <source>Portrait only</source>
+        <translation>Portrait only</translation>
+    </message>
     <message>
         <source>Walk to joystick edge</source>
         <translation>Walk to joystick edge</translation>
@@ -717,6 +865,62 @@
     <message>
         <source>Add at least one tap to control %1.</source>
         <translation>Add at least one tap to control %1.</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Fire</translation>
+    </message>
+    <message>
+        <source>Random touch inside marker</source>
+        <translation>Random touch inside marker</translation>
+    </message>
+    <message>
+        <source>Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls.</source>
+        <translation>Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls.</translation>
+    </message>
+    <message>
+        <source>Move touch while firing</source>
+        <translation>Move touch while firing</translation>
+    </message>
+    <message>
+        <source>Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position.</source>
+        <translation>Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position.</translation>
+    </message>
+    <message>
+        <source>Random mouse-look start area</source>
+        <translation>Random mouse-look start area</translation>
+    </message>
+    <message>
+        <source>Drag the rectangle edges to resize the touch start area.</source>
+        <translation>Drag the rectangle edges to resize the touch start area.</translation>
+    </message>
+    <message>
+        <source>Random free-look start</source>
+        <translation>Random free-look start</translation>
+    </message>
+    <message>
+        <source>Vary joystick touch path</source>
+        <translation>Vary joystick touch path</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>Show key labels during play</translation>
+    </message>
+    <message>
+        <source>Remove the selected control from this mapping?</source>
+        <translation>Remove the selected control from this mapping?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Free look size (%)</source>
+        <translation>Free look size (%)</translation>
     </message>
 </context>
 <context>
@@ -1007,6 +1211,16 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</transl
 </context>
 <context>
     <name>VideoForm</name>
+    <message><source>Typing enabled</source><translation>Typing enabled</translation></message>
+    <message><source>Typing disabled</source><translation>Typing disabled</translation></message>
+    <message>
+        <source>Buttons</source>
+        <translation>Buttons</translation>
+    </message>
+    <message>
+        <source>Move editor to the other side</source>
+        <translation>Move editor to the other side</translation>
+    </message>
     <message>
         <source>Phone window opacity (%1%)</source>
         <translation>Phone window opacity (%1%)</translation>
@@ -1082,6 +1296,14 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</transl
     <message>
         <source>file does not exist</source>
         <translation>file does not exist</translation>
+    </message>
+    <message>
+        <source>Discard changes</source>
+        <translation>Discard changes</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1529,215 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</transl
     <message>
         <source>Open encoder advanced settings: optimization levels for visual quality and performance.</source>
         <translation>Open encoder advanced settings: optimization levels for visual quality and performance.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="465"/>
+        <source>Audio mode</source>
+        <translation>Audio mode</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="476"/>
+        <source>No audio</source>
+        <translation>No audio</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="481"/>
+        <source>Play on computer</source>
+        <translation>Play on computer</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="486"/>
+        <source>Play on computer and mute phone</source>
+        <translation>Play on computer and mute phone</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="491"/>
+        <source>Audio quality</source>
+        <translation>Audio quality</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="501"/>
+        <source>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</source>
+        <translation>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="505"/>
+        <source>Compatibility (sndcpy)</source>
+        <translation>Compatibility (sndcpy)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="510"/>
+        <source>Economy (AAC, 64 kbps)</source>
+        <translation>Economy (AAC, 64 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="515"/>
+        <source>Balanced (AAC, 96 kbps)</source>
+        <translation>Balanced (AAC, 96 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="520"/>
+        <source>High (AAC, 160 kbps)</source>
+        <translation>High (AAC, 160 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="525"/>
+        <source>Uncompressed (native PCM)</source>
+        <translation>Uncompressed (native PCM)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="528"/>
+        <source>Playback buffer</source>
+        <translation>Playback buffer</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="538"/>
+        <source>A smaller playback buffer reduces delay and may cause audio dropouts.</source>
+        <translation>A smaller playback buffer reduces delay and may cause audio dropouts.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="542"/>
+        <source>Low delay (80 ms)</source>
+        <translation>Low delay (80 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="547"/>
+        <source>Balanced (110 ms)</source>
+        <translation>Balanced (110 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="552"/>
+        <source>Stable (150 ms)</source>
+        <translation>Stable (150 ms)</translation>
+    </message>
+</context>
+<context>
+    <name>ControlOnlyWindow</name>
+    <message><source>Select a game keymap for the current phone orientation. Esc releases control.</source><translation>Select a game keymap for the current phone orientation. Esc releases control.</translation></message>
+    <message><source>Game pointer</source><translation>Game pointer</translation></message>
+    <message><source>Android browsing pointer</source><translation>Android browsing pointer</translation></message>
+    <message>
+        <source>Pointer speed (%1%)</source>
+        <translation>Pointer speed (%1%)</translation>
+    </message>
+    <message>
+        <source>Edit on phone</source>
+        <translation>Edit on phone</translation>
+    </message>
+    <message>
+        <source>Could not open the phone editor. Install the companion app and allow its overlay.</source>
+        <translation>Could not open the phone editor. Install the companion app and allow its overlay.</translation>
+    </message>
+    <message>
+        <source>Control only</source>
+        <translation>Control only</translation>
+    </message>
+    <message>
+        <source>No keymap</source>
+        <translation>No keymap</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Landscape</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Portrait</translation>
+    </message>
+    <message>
+        <source>Game keymap</source>
+        <translation>Game keymap</translation>
+    </message>
+    <message>
+        <source>Game orientation</source>
+        <translation>Game orientation</translation>
+    </message>
+    <message>
+        <source>Capture mouse and keyboard</source>
+        <translation>Capture mouse and keyboard</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>Disconnect</translation>
+    </message>
+    <message>
+        <source>Control released.</source>
+        <translation>Control released.</translation>
+    </message>
+    <message>
+        <source>Game mapping active. Ctrl switches to the phone pointer. Esc releases control.</source>
+        <translation>Game mapping active. Ctrl switches to the phone pointer. Esc releases control.</translation>
+    </message>
+    <message>
+        <source>Phone pointer active. Ctrl switches to the game mapping. Esc releases control.</source>
+        <translation>Phone pointer active. Ctrl switches to the game mapping. Esc releases control.</translation>
+    </message>
+    <message>
+        <source>Could not capture the mouse.</source>
+        <translation>Could not capture the mouse.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone pointer.</source>
+        <translation>Could not start the phone pointer.</translation>
+    </message>
+    <message>
+        <source>Select a game keymap before switching to gameplay. Esc releases control.</source>
+        <translation>Select a game keymap before switching to gameplay. Esc releases control.</translation>
+    </message>
+    <message>
+        <source>Phone orientation does not match the game setting, or its size is unavailable. Esc releases control.</source>
+        <translation>Phone orientation does not match the game setting, or its size is unavailable. Esc releases control.</translation>
+    </message>
+    <message>
+        <source>Could not load the game keymap. Esc releases control.</source>
+        <translation>Could not load the game keymap. Esc releases control.</translation>
+    </message>
+</context>
+<context>
+    <name>PhoneKeymapSession</name>
+    <message>
+        <source>Phone editor startup timed out. Check the USB connection and overlay permission.</source>
+        <translation>Phone editor startup timed out. Check the USB connection and overlay permission.</translation>
+    </message>
+    <message>
+        <source>Could not create the USB connection to the phone editor.</source>
+        <translation>Could not create the USB connection to the phone editor.</translation>
+    </message>
+    <message>
+        <source>Could not start ADB for the phone editor.</source>
+        <translation>Could not start ADB for the phone editor.</translation>
+    </message>
+    <message>
+        <source>Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</source>
+        <translation>Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone editor. Check the USB connection.</source>
+        <translation>Could not start the phone editor. Check the USB connection.</translation>
+    </message>
+    <message>
+        <source>The phone editor APK is missing from this QtScrcpy package.</source>
+        <translation>The phone editor APK is missing from this QtScrcpy package.</translation>
+    </message>
+    <message>
+        <source>Installing the phone editor. Check the phone for an installation prompt.</source>
+        <translation>Installing the phone editor. Check the phone for an installation prompt.</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor…</source>
+        <translation>Opening the phone editor…</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor. Allow display over other apps if Android asks.</source>
+        <translation>Opening the phone editor. Allow display over other apps if Android asks.</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor overlay permission…</source>
+        <translation>Checking the phone editor overlay permission…</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor…</source>
+        <translation>Checking the phone editor…</translation>
     </message>
 </context>
 </TS>

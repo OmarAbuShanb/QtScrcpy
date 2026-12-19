@@ -119,6 +119,16 @@ void GroupController::mouseEvent(const QMouseEvent *from, const QSize &frameSize
     }
 }
 
+void GroupController::mouseLookDelta(const QPointF &delta, const QSize &, const QSize &showSize)
+{
+    for (const auto &serial : m_devices) {
+        auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
+        if (device && !isHost(serial) && prepareForwardedInput(device)) {
+            device->mouseLookDelta(delta, getFrameSize(serial), showSize);
+        }
+    }
+}
+
 void GroupController::wheelEvent(const QWheelEvent *from, const QSize &frameSize, const QSize &showSize)
 {
     Q_UNUSED(frameSize);

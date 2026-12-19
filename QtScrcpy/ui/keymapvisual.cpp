@@ -1,4 +1,5 @@
 #include "keymapvisual.h"
+#include "../QtScrcpyCore/include/keymaptouchgeometry.h"
 #include "../QtScrcpyCore/include/keymapjoystickgeometry.h"
 
 #include <QFontMetricsF>
@@ -42,6 +43,11 @@ void icon(QPainter &painter, Kind kind, const QPointF &center, qreal scale)
     painter.scale(scale, scale);
     painter.setBrush(Qt::NoBrush);
     switch (kind) {
+    case Kind::Fire:
+        painter.drawEllipse(QPointF(), 6, 6);
+        painter.drawLine(QPointF(-9, 0), QPointF(9, 0));
+        painter.drawLine(QPointF(0, -9), QPointF(0, 9));
+        break;
     case Kind::Tap:
         painter.drawEllipse(QPointF(0, 0), 6, 6);
         painter.drawEllipse(QPointF(0, 0), 2, 2);
@@ -62,6 +68,31 @@ void icon(QPainter &painter, Kind kind, const QPointF &center, qreal scale)
         painter.drawPolyline(QPolygonF() << QPointF(-4, -3) << QPointF(0, -7) << QPointF(4, -3));
         painter.drawPolyline(QPolygonF() << QPointF(-4, 3) << QPointF(0, 7) << QPointF(4, 3));
         break;
+    case Kind::WheelZoom:
+    case Kind::WheelScroll: {
+        const bool pinch = kind == Kind::WheelZoom;
+        QPainterPath hand;
+        hand.moveTo(-4, 10);
+        hand.lineTo(-8, 3);
+        hand.quadTo(-10, -1, -6, 0);
+        hand.lineTo(-3, pinch ? 1 : 3);
+        hand.lineTo(-3, -7);
+        hand.quadTo(-3, -10, 0, -10);
+        hand.quadTo(3, -10, 3, -7);
+        hand.lineTo(3, 0);
+        hand.quadTo(9, -1, 9, 4);
+        hand.lineTo(7, 10);
+        painter.drawPath(hand);
+        if (pinch) {
+            painter.drawLine(QPointF(-12, -7), QPointF(-7, -4));
+            painter.drawLine(QPointF(-11, -10), QPointF(-12, -7));
+            painter.drawLine(QPointF(-12, -7), QPointF(-12, -4));
+        } else {
+            painter.drawLine(QPointF(9, -9), QPointF(9, -2));
+            painter.drawPolyline(QPolygonF() << QPointF(6, -6) << QPointF(9, -9) << QPointF(12, -6));
+        }
+        break;
+    }
     case Kind::SwipeEnd:
         painter.drawEllipse(QPointF(0, 0), 3, 3);
         break;
@@ -103,6 +134,9 @@ void icon(QPainter &painter, Kind kind, const QPointF &center, qreal scale)
 
 KeyMapVisual::Kind KeyMapVisual::kindForType(const QString &type)
 {
+    if (type == "WHEEL_SCROLL") return Kind::WheelScroll;
+    if (type == "WHEEL_ZOOM") return Kind::WheelZoom;
+    if (type == "FIRE") return Kind::Fire;
     if (type == "KMT_CLICK") return Kind::Tap;
     if (type == "KMT_CLICK_TWICE") return Kind::DoubleTap;
     if (type == "KMT_CLICK_MULTI") return Kind::TimedTap;
@@ -119,13 +153,13 @@ qreal KeyMapVisual::diameter(Kind kind, const QSize &videoSize, qreal scale)
         // The painted outline reaches 18 units on either side of a 40-unit visual.
         return qsc::JoystickGeometry::radius(videoSize, scale) * (40.0 / 18.0);
     }
-    const qreal base = qBound<qreal>(34, qMin(videoSize.width(), videoSize.height()) * 0.084, 70);
+    const qreal base = qsc::tapMarkerDiameter(videoSize);
     qreal ratio = 1;
     if (kind == Kind::Sprint) {
         // The handle stays easy to grab without growing with the joystick.
         return qsc::JoystickGeometry::handleRadius(videoSize) * (40.0 / 18.0);
     } else if (kind == Kind::SwipeEnd || kind == Kind::FreeLook) {
-        ratio = 0.74;
+        ratio = qsc::freeLookMarkerRatio;
     }
     return base * ratio * scale;
 }
@@ -155,10 +189,10 @@ void KeyMapVisual::paint(QPainter &painter, const QPointF &center, qreal size, c
         painter.setBrush(Qt::NoBrush);
         painter.drawLine(QPointF(-4, 0), QPointF(4, 0));
         painter.drawLine(QPointF(0, -4), QPointF(0, 4));
-        text(painter, QRectF(-8, -15, 16, 9), appearance.directions.at(0), 6);
-        text(painter, QRectF(-17, -4.5, 12, 9), appearance.directions.at(1), 6);
-        text(painter, QRectF(-8, 6, 16, 9), appearance.directions.at(2), 6);
-        text(painter, QRectF(5, -4.5, 12, 9), appearance.directions.at(3), 6);
+        text(painter, QRectF(-8, -15, 16, 9), appearance.directions.at(0), 5);
+        text(painter, QRectF(-17, -4.5, 12, 9), appearance.directions.at(1), 5);
+        text(painter, QRectF(-8, 6, 16, 9), appearance.directions.at(2), 5);
+        text(painter, QRectF(5, -4.5, 12, 9), appearance.directions.at(3), 5);
     } else if (appearance.label.isEmpty()) {
         icon(painter, appearance.kind, QPointF(), 1.16);
     } else {

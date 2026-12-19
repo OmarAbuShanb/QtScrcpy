@@ -1,4 +1,5 @@
 #include "keymapeditor.h"
+#include "../QtScrcpyCore/include/keymapwheelzone.h"
 #include "../QtScrcpyCore/include/keymapjoystickgeometry.h"
 #include "../QtScrcpyCore/include/keymapphysicalkey.h"
 
@@ -15,6 +16,7 @@
 #include <QLineEdit>
 #include <QMetaEnum>
 #include <QPushButton>
+#include <QSlider>
 #include <QStringList>
 
 #include <cmath>
@@ -36,16 +38,6 @@ const QMetaEnum buttonNames = QMetaEnum::fromType<Qt::MouseButtons>();
 int keyValue(const QString &binding)
 {
     return keyNames.keyToValue(binding.toLatin1().constData());
-}
-
-bool isBinding(const QString &binding)
-{
-    if (binding.isEmpty()) {
-        return false;
-    }
-    const int key = keyValue(binding);
-    return (key != -1 && key != Qt::Key_unknown)
-           || buttonNames.keyToValue(binding.toLatin1().constData()) > 0;
 }
 
 class BindingField : public QLineEdit
@@ -129,6 +121,16 @@ private:
 };
 }
 
+bool KeyMapEditor::isBinding(const QString &binding)
+{
+    if (binding.isEmpty()) {
+        return false;
+    }
+    const int key = keyValue(binding);
+    return (key != -1 && key != Qt::Key_unknown)
+           || buttonNames.keyToValue(binding.toLatin1().constData()) > 0;
+}
+
 void KeyMapEditor::commitPropertyFocus()
 {
     auto *field = QApplication::focusWidget();
@@ -141,6 +143,8 @@ void KeyMapEditor::refreshProperties()
 {
     m_primaryBindingRecord = nullptr;
     m_sprintGapField.clear();
+    m_markerSizeField.clear();
+    m_freeLookSizeField.clear();
     while (m_properties->rowCount() > 0) {
         const auto row = m_properties->takeRow(0);
         for (auto *item : { row.labelItem, row.fieldItem }) {
@@ -161,15 +165,6 @@ void KeyMapEditor::refreshProperties()
 
     m_remove->setEnabled(m_selectedNode != NoNode);
     if (m_selectedNode == NoNode) {
-#ifdef Q_OS_WIN
-        addCheckField(tr("Use physical key positions"), m_document.value("physicalKeys").toBool(),
-                      [this](const QJsonValue &value) {
-            auto document = m_document;
-            document.insert("physicalKeys", value);
-            setDocument(document);
-            refreshProperties();
-        });
-#endif
         addKeyField(tr("Mapping switch key"), m_document.value("switchKey").toString(), [this](const QJsonValue &value) {
             auto document = m_document;
             document.insert("switchKey", value);
@@ -179,13 +174,33 @@ void KeyMapEditor::refreshProperties()
     }
 
     const auto control = node(m_selectedNode);
+    if (qsc::isWheelZone(control.value("type").toString())) {
+        auto *strength = new QSlider(Qt::Horizontal, this);
+        strength->setRange(5, 80);
+        strength->setValue(control.value("strength").toInt(25));
+        m_properties->addRow(tr("Wheel gesture distance (%)"), strength);
+        connect(strength, &QSlider::valueChanged, this, [this](int value) { setNodeField("strength", value); });
+        return;
+    }
     if (m_selectedNode == MouseMap || KeyMapVisual::kindForType(control.value("type").toString()) != KeyMapVisual::Kind::Unknown) {
-        addNumberField(tr("Marker size (%)"), qRound(markerScale(control) * 100), 50, 200, 0,
-                       [this](const QJsonValue &value) {
-                           auto visual = node(m_selectedNode).value("editorVisual").toObject();
-                           visual.insert("scale", value.toDouble() / 100);
-                           setNodeField("editorVisual", visual);
-                       }, "keyMapMarkerSize");
+        if (m_selectedNode != MouseMap || !control.value("touchArea").isObject()) {
+            m_markerSizeField = addMarkerSizeField(tr("Marker size (%)"), markerScale(control), "keyMapMarkerSize",
+                [this](const QJsonValue &value) {
+                    auto control = node(m_selectedNode);
+                    auto eye = control.value("smallEyes").toObject();
+                    auto eyeVisual = eye.value("editorVisual").toObject();
+                    if (m_selectedNode == MouseMap && !eye.isEmpty() && !eyeVisual.value("scale").isDouble()) {
+                        // Keep the legacy eye radius when the mouse marker is resized independently.
+                        eyeVisual.insert("scale", markerScale(control));
+                        eye.insert("editorVisual", eyeVisual);
+                        control.insert("smallEyes", eye);
+                    }
+                    auto visual = control.value("editorVisual").toObject();
+                    visual.insert("scale", value);
+                    control.insert("editorVisual", visual);
+                    setNode(m_selectedNode, control);
+                });
+        }
         addNumberField(tr("Marker opacity (%)"), opacityPercent(control), 10, 100, 0,
                        [this](const QJsonValue &value) {
                            setNodeField("opacity", value.toDouble() / 100);
@@ -219,6 +234,22 @@ void KeyMapEditor::refreshProperties()
         refreshNodes();
     });
 
+    if (type == "KMT_CLICK" || type == "KMT_CLICK_TWICE" || type == "KMT_CLICK_MULTI") {
+        addCheckField(tr("Random touch inside marker"), control.value("randomTouch").toBool(), [this](const QJsonValue &value) {
+            setNodeField("randomTouch", value);
+        });
+        auto *hint = new QLabel(tr("Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls."), this);
+        hint->setWordWrap(true);
+        m_properties->addRow(hint);
+    }
+    if (control.value("fire").toBool()) {
+        addCheckField(tr("Move touch while firing"), control.value("fireMotion").toBool(), [this](const QJsonValue &value) {
+            setNodeField("fireMotion", value);
+        });
+        auto *hint = new QLabel(tr("Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position."), this);
+        hint->setWordWrap(true);
+        m_properties->addRow(hint);
+    }
     if (type == "KMT_CLICK") {
         addCheckField(tr("Toggle mouse look"), control.value("switchMap").toBool(), [this](const QJsonValue &value) {
             setNodeField("switchMap", value);
@@ -293,6 +324,35 @@ void KeyMapEditor::addNumberField(const QString &label, double value, double min
     m_properties->addRow(label, field);
 }
 
+QDoubleSpinBox *KeyMapEditor::addMarkerSizeField(const QString &label, double scale, const char *objectName,
+                                                 const FieldChange &changed)
+{
+    auto *row = new QWidget(this);
+    auto *layout = new QHBoxLayout(row);
+    layout->setContentsMargins(0, 0, 0, 0);
+    auto *slider = new QSlider(Qt::Horizontal, row);
+    auto *field = new QDoubleSpinBox(row);
+    slider->setAccessibleName(label);
+    field->setObjectName(QString::fromLatin1(objectName));
+    slider->setObjectName(field->objectName() + QStringLiteral("Slider"));
+    field->setDecimals(0);
+    field->setRange(50, 200);
+    field->setValue(qRound(scale * 100));
+    slider->setRange(int(field->minimum()), int(field->maximum()));
+    slider->setPageStep(5);
+    slider->setValue(qRound(field->value()));
+    layout->addWidget(slider, 1);
+    layout->addWidget(field);
+    m_properties->addRow(label, row);
+
+    connect(slider, &QSlider::valueChanged, field, &QDoubleSpinBox::setValue);
+    connect(field, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [slider, changed](double value) {
+        slider->setValue(qRound(value));
+        changed(value / 100);
+    });
+    return field;
+}
+
 void KeyMapEditor::addCheckField(const QString &label, bool value, const FieldChange &changed)
 {
     auto *field = new QCheckBox(label, this);
@@ -356,6 +416,19 @@ void KeyMapEditor::addMultiClickFields(const QJsonArray &steps)
 
 void KeyMapEditor::addMouseFields(const QJsonObject &control)
 {
+    addCheckField(tr("Random mouse-look start area"), control.value("touchArea").isObject(), [this](const QJsonValue &value) {
+        auto mouse = node(MouseMap);
+        if (value.toBool()) {
+            mouse.insert("touchArea", QJsonObject{{"width", 0.16}, {"height", 0.16}});
+        } else {
+            mouse.remove("touchArea");
+        }
+        setNode(MouseMap, mouse);
+        refreshProperties();
+    });
+    auto *hint = new QLabel(tr("Drag the rectangle edges to resize the touch start area."), this);
+    hint->setWordWrap(true);
+    m_properties->addRow(hint);
     const auto legacy = control.value("speedRatio");
     addNumberField(tr("Horizontal speed ratio"), control.value("speedRatioX").toDouble(legacy.toDouble(1.0)), 0.001, maxDelay, 3,
                    [this](const QJsonValue &value) { setNodeField("speedRatioX", value); });
@@ -366,10 +439,11 @@ void KeyMapEditor::addMouseFields(const QJsonObject &control)
     addCheckField(tr("Enable free look"), control.value("smallEyes").isObject(), [this](const QJsonValue &value) {
         auto mouse = node(MouseMap);
         if (value.toBool()) {
-            QJsonObject freeLook { { "type", "KMT_CLICK" }, { "key", "Key_Alt" }, { "switchMap", false } };
+            QJsonObject freeLook { { "type", "KMT_CLICK" }, { "key", "Key_Alt" }, { "switchMap", false }, { "randomTouch", true } };
             const QPointF start = readPosition(mouse, "startPos");
             const double offset = start.x() > 0.84 ? -0.16 : 0.16;
             writePosition(freeLook, "pos", start + QPointF(offset, 0));
+            freeLook.insert("editorVisual", QJsonObject{{"scale", 1.0}});
             mouse.insert("smallEyes", freeLook);
         } else {
             mouse.remove("smallEyes");
@@ -379,6 +453,20 @@ void KeyMapEditor::addMouseFields(const QJsonObject &control)
     });
 
     if (control.value("smallEyes").isObject()) {
+        const double scale = freeLook.value("editorVisual").toObject().value("scale").toDouble(markerScale(control));
+        m_freeLookSizeField = addMarkerSizeField(tr("Free look size (%)"), scale, "keyMapFreeLookSize",
+            [this](const QJsonValue &value) {
+                auto eye = node(MouseMap).value("smallEyes").toObject();
+                auto visual = eye.value("editorVisual").toObject();
+                visual.insert("scale", value);
+                eye.insert("editorVisual", visual);
+                setNodeField("smallEyes", eye);
+            });
+        addCheckField(tr("Random free-look start"), freeLook.value("randomTouch").toBool(), [this](const QJsonValue &value) {
+            auto updated = node(MouseMap).value("smallEyes").toObject();
+            updated.insert("randomTouch", value);
+            setNodeField("smallEyes", updated);
+        });
         addKeyField(tr("Free look binding"), freeLook.value("key").toString(), [this](const QJsonValue &value) {
             auto freeLook = node(MouseMap).value("smallEyes").toObject();
             freeLook.insert("key", value);
@@ -395,10 +483,19 @@ void KeyMapEditor::addMouseFields(const QJsonObject &control)
 
 void KeyMapEditor::addJoystickFields(const QJsonObject &control)
 {
+    addCheckField(tr("Move and sprint while the pointer is visible"),
+                  control.value("activeWithPointer").toBool(), [this](const QJsonValue &value) {
+        setNodeField("activeWithPointer", value);
+    });
     const auto sprint = control.value("sprint").toObject();
     const bool enabled = sprint.value("enabled").toBool();
-    const bool followRing = control.value("editorVisual").toObject().value("followRing").toBool();
-    if (!enabled) {
+    const bool randomTouch = control.value("randomTouch").toBool();
+    const bool followRing = randomTouch || control.value("editorVisual").toObject().value("followRing").toBool();
+    addCheckField(tr("Vary joystick touch path"), randomTouch, [this](const QJsonValue &value) {
+        setNodeField("randomTouch", value);
+        refreshProperties();
+    });
+    if (!enabled && !randomTouch) {
         addCheckField(tr("Walk to joystick edge"), followRing, [this](const QJsonValue &value) {
             auto visual = node(m_selectedNode).value("editorVisual").toObject();
             visual.insert("followRing", value);
@@ -463,26 +560,35 @@ void KeyMapEditor::addJoystickFields(const QJsonObject &control)
 
 bool KeyMapEditor::validate(QString *error) const
 {
+    return validateDocument(m_document, error);
+}
+
+bool KeyMapEditor::validateDocument(const QJsonObject &document, QString *error)
+{
     const auto fail = [error](const QString &message) {
         if (error) {
             *error = message;
         }
         return false;
     };
-    const auto switchKey = m_document.value("switchKey").toString();
+    const auto switchKey = document.value("switchKey").toString();
     if (!isBinding(switchKey)) {
         return fail(tr("Set a valid mapping switch key."));
     }
 
-    const auto mouse = node(MouseMap);
+    const auto mouse = document.value("mouseMoveMap").toObject();
     if (mouse.value("smallEyes").isObject() && !isBinding(mouse.value("smallEyes").toObject().value("key").toString())) {
         return fail(tr("Set a valid free look binding."));
     }
 
-    const auto nodes = m_document.value("keyMapNodes").toArray();
+    const auto nodes = document.value("keyMapNodes").toArray();
     for (int i = 0; i < nodes.size(); ++i) {
         const auto control = nodes.at(i).toObject();
         const auto type = control.value("type").toString();
+        if (qsc::isWheelZone(type)) {
+            if (qsc::wheelZoneConflict(nodes, control, i)) return fail(tr("Scroll and zoom zones cannot overlap."));
+            continue;
+        }
         if (type == "KMT_STEER_WHEEL") {
             const auto sprint = control.value("sprint").toObject();
             const bool sprintEnabled = sprint.value("enabled").toBool();

@@ -13,8 +13,11 @@
 #include "keymapvisual.h"
 
 class QDoubleSpinBox;
+class QCheckBox;
+class QComboBox;
 class QFormLayout;
 class QListWidget;
+class QMessageBox;
 class QPushButton;
 class KeyMapOverlay;
 
@@ -30,12 +33,16 @@ public:
     void setOverlayLabelsOnly(bool enabled);
     bool loadScript(const QByteArray &script, QString *error = nullptr);
     QByteArray script() const;
+    QByteArray scriptForSave() const;
+    void setShowKeyLabelsDuringPlay(bool enabled);
     bool validate(QString *error = nullptr) const;
+    static bool validateDocument(const QJsonObject &document, QString *error = nullptr);
     bool isModified() const;
     void markSaved();
 
 signals:
     void modifiedChanged(bool modified);
+    void showKeyLabelsDuringPlayChanged(bool enabled);
 
 private:
     friend class KeyMapOverlay;
@@ -79,8 +86,11 @@ private:
     void refreshProperties();
     void commitPropertyFocus();
     void selectNode(int index, int step = 0);
+    static bool isBinding(const QString &binding);
+    void addCanvasTap(const QPointF &position);
     void addNode(const QString &type, const QPointF &position);
     void removeNode();
+    void removeSelectedNode();
     QVector<Marker> markers() const;
     Marker placementMarker(const QString &type) const;
     void syncSprintGap();
@@ -90,6 +100,7 @@ private:
     void addNumberField(const QString &label, double value, double minimum, double maximum, int decimals,
                         const FieldChange &changed, const char *objectName = nullptr);
     void addCheckField(const QString &label, bool value, const FieldChange &changed);
+    QDoubleSpinBox *addMarkerSizeField(const QString &label, double scale, const char *objectName, const FieldChange &changed);
     void addMultiClickFields(const QJsonArray &steps);
     void addMouseFields(const QJsonObject &node);
     void addJoystickFields(const QJsonObject &node);
@@ -99,9 +110,16 @@ private:
     QPointer<KeyMapOverlay> m_overlay;
     QListWidget *m_nodes;
     QFormLayout *m_properties;
+    QCheckBox *m_physicalKeysOption = nullptr;
+    QCheckBox *m_labelsOption = nullptr;
+    QComboBox *m_orientationOption = nullptr;
     QPushButton *m_remove;
     QPointer<QPushButton> m_primaryBindingRecord;
     QPointer<QDoubleSpinBox> m_sprintGapField;
+    QPointer<QDoubleSpinBox> m_markerSizeField;
+    QPointer<QDoubleSpinBox> m_freeLookSizeField;
+    QPointer<QMessageBox> m_removeConfirmation;
+    bool m_showKeyLabelsDuringPlay = true;
     int m_selectedNode = NoNode;
     int m_selectedStep = 0;
 };

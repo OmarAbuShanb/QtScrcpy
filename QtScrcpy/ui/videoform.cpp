@@ -14,10 +14,14 @@
 #include <QStyleOption>
 #include <QTimer>
 #include <QWindow>
+#include <QtMath>
 #include <QtWidgets/QHBoxLayout>
 
 #if defined(Q_OS_WIN32)
 #include <Windows.h>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+#include <QtPlatformHeaders/QWindowsWindowFunctions>
+#endif
 #endif
 
 #include "config.h"
@@ -33,9 +37,23 @@
 #include "metalvideowindow.h"
 #endif
 
+#ifdef Q_OS_WIN32
+namespace {
+QPointer<VideoForm> windowsMouseOwner;
+QPointer<VideoForm> windowsClipOwner;
+constexpr int relativeMouseIntervalMs = 4;
+}
+#endif
+
 VideoForm::VideoForm(bool framelessWindow, bool skin, bool showToolbar, int decodeMode, QWidget *parent) : QWidget(parent), ui(new Ui::videoForm), m_skin(skin), m_decodeMode(decodeMode)
 {
     ui->setupUi(this);
+#ifdef Q_OS_WIN32
+    m_relativeMouseTimer.setSingleShot(true);
+    m_relativeMouseTimer.setTimerType(Qt::PreciseTimer);
+    m_relativeMouseTimer.setInterval(relativeMouseIntervalMs);
+    connect(&m_relativeMouseTimer, &QTimer::timeout, this, &VideoForm::flushRelativeMouse);
+#endif
     m_flexResizeTimer.setSingleShot(true);
     m_flexResizeTimer.setInterval(300);
     connect(&m_flexResizeTimer, &QTimer::timeout, this, [this]() {
@@ -80,6 +98,9 @@ VideoForm::VideoForm(bool framelessWindow, bool skin, bool showToolbar, int deco
 
 VideoForm::~VideoForm()
 {
+#ifdef Q_OS_WIN32
+    releaseWindowsMouseCapture();
+#endif
     delete ui;
 }
 
@@ -162,15 +183,20 @@ QRect VideoForm::getGrabCursorRect()
     QRect rc;
     QWidget *vw = videoWidget();
 #if defined(Q_OS_WIN32)
-    rc = QRect(ui->keepRatioWidget->mapToGlobal(vw->pos()), vw->size());
-    // high dpi support
-    rc.setTopLeft(rc.topLeft() * vw->devicePixelRatioF());
-    rc.setBottomRight(rc.bottomRight() * vw->devicePixelRatioF());
-
-    rc.setX(rc.x() + 10);
-    rc.setY(rc.y() + 10);
-    rc.setWidth(rc.width() - 20);
-    rc.setHeight(rc.height() - 20);
+    POINT origin = {};
+    const auto nativeWindow = reinterpret_cast<HWND>(internalWinId());
+    if (!vw || !nativeWindow || !ClientToScreen(nativeWindow, &origin)) {
+        return rc;
+    }
+    // The origin is already in native screen coordinates. Scale only the
+    // child geometry, so monitors can have different scale factors and origins.
+    const qreal ratio = vw->devicePixelRatioF();
+    const QPoint topLeft = QPoint(origin.x, origin.y) + vw->mapTo(this, QPoint()) * ratio;
+    const QSize size = vw->size() * ratio;
+    rc = QRect(topLeft, size);
+    if (size.width() > 20 && size.height() > 20) {
+        rc.adjust(10, 10, -10, -10);
+    }
 #elif defined(Q_OS_MACOS)
     rc = vw->geometry();
     rc.setTopLeft(ui->keepRatioWidget->mapToGlobal(rc.topLeft()));
@@ -250,7 +276,10 @@ void VideoForm::updateRender(int width, int height, uint8_t* dataY, uint8_t* dat
         if (keyMapEditorOpen() && m_frameSize != QSize(width, height) && height > 0) {
             ui->keepRatioWidget->setWidthHeightRatio(float(width) / height);
         }
-        m_frameSize = QSize(width, height);
+        if (m_frameSize != QSize(width, height)) {
+            m_frameSize = QSize(width, height);
+            syncKeyMapOrientation();
+        }
     }
     m_videoWidget->setFrameSize(QSize(width, height));
     m_videoWidget->updateTextures(dataY, dataU, dataV, linesizeY, linesizeU, linesizeV);
@@ -284,6 +313,9 @@ void VideoForm::showToolForm(bool show, bool adjustWindowSize)
         m_toolForm = new ToolForm(this);
         m_toolForm->setSerial(m_serial);
         auto *scroll = new QScrollArea(this);
+        scroll->setFocusPolicy(Qt::NoFocus);
+        scroll->horizontalScrollBar()->setFocusPolicy(Qt::NoFocus);
+        scroll->verticalScrollBar()->setFocusPolicy(Qt::NoFocus);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         scroll->setWidgetResizable(true);
@@ -291,6 +323,10 @@ void VideoForm::showToolForm(bool show, bool adjustWindowSize)
         scroll->setFixedWidth(m_toolForm->minimumSizeHint().width() + scroll->verticalScrollBar()->sizeHint().width());
         m_toolBarContainer = scroll;
         ui->displayLayout->addWidget(scroll);
+        scroll->installEventFilter(this);
+        for (auto *child : scroll->findChildren<QWidget *>()) {
+            child->installEventFilter(this);
+        }
     }
     const int toolBarWidth = m_toolBarContainer->width();
     m_toolBarContainer->setVisible(show);
@@ -642,9 +678,13 @@ QMargins VideoForm::getMargins(bool vertical)
 
 void VideoForm::updateShowSize(const QSize &newSize)
 {
+    if (newSize.isEmpty()) {
+        return;
+    }
     if (keyMapEditorOpen()) {
-        if (!newSize.isEmpty() && m_frameSize != newSize) {
+        if (m_frameSize != newSize) {
             m_frameSize = newSize;
+            syncKeyMapOrientation();
             m_widthHeightRatio = float(newSize.width()) / newSize.height();
             ui->keepRatioWidget->setWidthHeightRatio(m_widthHeightRatio);
         }
@@ -652,11 +692,19 @@ void VideoForm::updateShowSize(const QSize &newSize)
     }
     if (m_frameSize != newSize) {
         m_frameSize = newSize;
+        syncKeyMapOrientation();
 
         m_widthHeightRatio = 1.0f * newSize.width() / newSize.height();
         ui->keepRatioWidget->setWidthHeightRatio(m_widthHeightRatio);
 
         bool vertical = m_widthHeightRatio < 1.0f ? true : false;
+        if (isMaximized()) {
+            if (m_skin) {
+                updateStyleSheet(vertical);
+            }
+            syncKeyMapGeometry();
+            return;
+        }
         QSize showSize = newSize;
         QRect screenRect = getScreenRect();
         if (screenRect.isEmpty()) {
@@ -680,10 +728,6 @@ void VideoForm::updateShowSize(const QSize &newSize)
             switchFullScreen();
         }
 
-        if (isMaximized()) {
-            showNormal();
-        }
-
         if (m_skin) {
             QMargins m = getMargins(vertical);
             showSize.setWidth(showSize.width() + m.left() + m.right());
@@ -693,7 +737,7 @@ void VideoForm::updateShowSize(const QSize &newSize)
             showSize.setWidth(showSize.width() + m_toolBarContainer->width());
         }
 
-        if (showSize != size()) {
+        if (!isMaximized() && showSize != size()) {
             resize(showSize);
             if (m_skin) {
                 updateStyleSheet(vertical);
@@ -707,6 +751,7 @@ void VideoForm::onVideoSessionChanged(const QSize &size, bool clientResized)
 {
     if (m_flexDisplay) {
         m_frameSize = size;
+        syncKeyMapOrientation();
         m_preventAutoResize = clientResized;
         const float ratio = !size.isEmpty() && keyMapEditorOpen() ? float(size.width()) / size.height() : -1.0f;
         ui->keepRatioWidget->setWidthHeightRatio(ratio);
@@ -718,17 +763,66 @@ void VideoForm::onVideoSessionChanged(const QSize &size, bool clientResized)
     updateShowSize(size);
 }
 
+bool VideoForm::isFullScreen() const
+{
+#ifdef Q_OS_WIN32
+    if (m_nativeMaximizedFullScreen) return true;
+#endif
+    return QWidget::isFullScreen();
+}
+
+#ifdef Q_OS_WIN32
+bool VideoForm::setMaximizedFullScreen(bool enabled)
+{
+    const auto window = reinterpret_cast<HWND>(winId());
+    constexpr UINT flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED;
+    if (!enabled) {
+        if (!m_nativeMaximizedFullScreen) return false;
+        m_nativeMaximizedFullScreen = false;
+        const QRect frame = m_maximizedWindowFrame;
+        SetWindowLongPtr(window, GWL_STYLE, m_maximizedWindowStyle);
+        SetWindowPos(window, nullptr, frame.x(), frame.y(), frame.width(), frame.height(), flags);
+        return true;
+    }
+
+    RECT frame{};
+    MONITORINFO monitor{};
+    monitor.cbSize = sizeof(monitor);
+    if (!GetWindowRect(window, &frame)
+        || !GetMonitorInfo(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) {
+        return false;
+    }
+    m_maximizedWindowFrame = QRect(frame.left, frame.top, frame.right - frame.left, frame.bottom - frame.top);
+    m_maximizedWindowStyle = GetWindowLongPtr(window, GWL_STYLE);
+    // Keep WS_MAXIMIZE and the Qt window state throughout the borderless transition.
+    m_nativeMaximizedFullScreen = true;
+    SetWindowLongPtr(window, GWL_STYLE, m_maximizedWindowStyle & ~(WS_CAPTION | WS_THICKFRAME));
+    const RECT &bounds = monitor.rcMonitor;
+    if (!SetWindowPos(window, nullptr, bounds.left, bounds.top, bounds.right - bounds.left,
+                      bounds.bottom - bounds.top, flags)) {
+        setMaximizedFullScreen(false);
+        return false;
+    }
+    return true;
+}
+#endif
+
 void VideoForm::switchFullScreen()
 {
     if (isFullScreen()) {
+        if (m_wasMaximizedBeforeFullScreen) {
+            ui->keepRatioWidget->setFitInside(true);
+#ifdef Q_OS_WIN32
+            if (!setMaximizedFullScreen(false))
+#endif
+                setWindowState((windowState() & ~Qt::WindowFullScreen) | Qt::WindowMaximized);
+        }
         // 横屏全屏铺满全屏，恢复时，恢复保持宽高比
         if (m_widthHeightRatio > 1.0f) {
             ui->keepRatioWidget->setWidthHeightRatio(m_widthHeightRatio);
         }
 
-        if (m_wasMaximizedBeforeFullScreen) {
-            showMaximized();
-        } else {
+        if (!m_wasMaximizedBeforeFullScreen) {
             showNormal();
             resize(m_normalSize);
             move(m_fullScreenBeforePos);
@@ -766,7 +860,30 @@ void VideoForm::switchFullScreen()
         if (m_skin) {
             layout()->setContentsMargins(0, 0, 0, 0);
         }
-        showFullScreen();
+#if defined(Q_OS_WIN32) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+        // Keep OpenGL fullscreen composited when Windows displays a system overlay.
+        QWindowsWindowFunctions::setHasBorderInFullScreen(windowHandle(), true);
+#endif
+        bool nativeFullScreen = false;
+#ifdef Q_OS_WIN32
+        if (m_wasMaximizedBeforeFullScreen) {
+            ui->keepRatioWidget->setFitInside(false);
+            nativeFullScreen = setMaximizedFullScreen(true);
+        }
+#endif
+        if (!nativeFullScreen && m_wasMaximizedBeforeFullScreen) {
+            setWindowState(windowState() | Qt::WindowFullScreen);
+        } else if (!nativeFullScreen) {
+            showFullScreen();
+        }
+#if defined(Q_OS_WIN32) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        const auto hwnd = reinterpret_cast<HWND>(winId());
+        if (!nativeFullScreen) {
+            SetWindowLongPtr(hwnd, GWL_STYLE, GetWindowLongPtr(hwnd, GWL_STYLE) | WS_BORDER);
+            SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        }
+#endif
 
         // 全屏状态禁止电脑休眠、息屏
 #ifdef Q_OS_WIN32
@@ -793,9 +910,180 @@ void VideoForm::updateFPS(quint32 fps)
 
 void VideoForm::grabCursor(bool grab)
 {
+    m_mouseLookGrabbed = grab;
+    syncKeyMapGeometry();
+#ifdef Q_OS_WIN32
+    updateWindowsMouseCapture();
+#else
     QRect rc = getGrabCursorRect();
     MouseTap::getInstance()->enableMouseEventTap(rc, grab);
+#endif
 }
+
+#ifdef Q_OS_WIN32
+void VideoForm::updateWindowsMouseCapture()
+{
+    const WId window = internalWinId();
+    if (!m_mouseLookGrabbed || !window || !isVisible() || !isActiveWindow() || keyMapEditorOpen()) {
+        releaseWindowsMouseCapture();
+        return;
+    }
+
+    const QRect bounds = getGrabCursorRect();
+    if (!bounds.isEmpty()) {
+        MouseTap::getInstance()->enableMouseEventTap(bounds, true);
+        windowsClipOwner = this;
+    } else if (windowsClipOwner == this) {
+        MouseTap::getInstance()->enableMouseEventTap({}, false);
+        windowsClipOwner.clear();
+    }
+
+    if (windowsMouseOwner == this && m_rawMouseWindow == window) {
+        return;
+    }
+    // One registration per mouse device class in the process. Keep standard
+    // mouse messages enabled for button, wheel and absolute-input handling.
+    const RAWINPUTDEVICE mouse{0x01, 0x02, 0, reinterpret_cast<HWND>(window)};
+    if (RegisterRawInputDevices(&mouse, 1, sizeof(mouse))) {
+        const auto previous = windowsMouseOwner;
+        windowsMouseOwner = this;
+        if (previous && previous != this) {
+            previous->releaseWindowsMouseCapture();
+        }
+        m_rawMouseWindow = window;
+    } else if (windowsMouseOwner == this) {
+        const RAWINPUTDEVICE removeMouse{0x01, 0x02, RIDEV_REMOVE, nullptr};
+        RegisterRawInputDevices(&removeMouse, 1, sizeof(removeMouse));
+        windowsMouseOwner.clear();
+        m_rawMouseWindow = 0;
+        m_relativeMouse = false;
+        m_relativeMouseTimer.stop();
+        m_relativeMouseDelta = {};
+    }
+}
+
+void VideoForm::releaseWindowsMouseCapture()
+{
+    if (windowsMouseOwner == this) {
+        const RAWINPUTDEVICE mouse{0x01, 0x02, RIDEV_REMOVE, nullptr};
+        RegisterRawInputDevices(&mouse, 1, sizeof(mouse));
+        windowsMouseOwner.clear();
+    }
+    if (windowsClipOwner == this) {
+        MouseTap::getInstance()->enableMouseEventTap({}, false);
+        windowsClipOwner.clear();
+    }
+    m_rawMouseWindow = 0;
+    m_relativeMouse = false;
+    m_relativeMouseTimer.stop();
+    m_relativeMouseDelta = {};
+}
+
+bool VideoForm::hasRelativeMouseCapture() const
+{
+    return windowsMouseOwner == this && m_relativeMouse && isVisible() && isActiveWindow()
+        && GetForegroundWindow() == reinterpret_cast<HWND>(m_rawMouseWindow) && !keyMapEditorOpen();
+}
+
+void VideoForm::flushRelativeMouse()
+{
+    const QPointF delta = m_relativeMouseDelta;
+    m_relativeMouseDelta = {};
+    QWidget *vw = videoWidget();
+    if (delta.isNull() || !hasRelativeMouseCapture() || !vw || !vw->isVisible()) {
+        return;
+    }
+    if (const auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial)) {
+        device->mouseLookDelta(delta, m_frameSize, vw->size());
+    }
+}
+
+bool VideoForm::nativeEvent(const QByteArray &eventType, void *message, NativeEventResult *result)
+{
+    auto *msg = static_cast<MSG *>(message);
+    if (msg && (msg->message == WM_ENTERSIZEMOVE || msg->message == WM_EXITSIZEMOVE)) {
+        if (msg->message == WM_EXITSIZEMOVE && !m_nativeSizing) {
+            QTimer::singleShot(0, this, &VideoForm::fitRestoredWindow);
+        }
+        m_nativeSizing = false;
+    }
+    if (msg && msg->message == WM_SIZING && msg->lParam && !m_flexDisplay
+        && !keyMapEditorOpen() && !isMaximized() && !isFullScreen() && m_widthHeightRatio > 0) {
+        RECT outer{}, client{};
+        if (GetWindowRect(msg->hwnd, &outer) && GetClientRect(msg->hwnd, &client)) {
+            auto &proposed = *reinterpret_cast<RECT *>(msg->lParam);
+            const int frameWidth = (outer.right - outer.left) - client.right;
+            const int frameHeight = (outer.bottom - outer.top) - client.bottom;
+            const int width = proposed.right - proposed.left;
+            const int height = proposed.bottom - proposed.top;
+            const auto edge = msg->wParam;
+            const bool left = edge == WMSZ_LEFT || edge == WMSZ_TOPLEFT || edge == WMSZ_BOTTOMLEFT;
+            const bool top = edge == WMSZ_TOP || edge == WMSZ_TOPLEFT || edge == WMSZ_TOPRIGHT;
+            const bool horizontalSide = edge == WMSZ_LEFT || edge == WMSZ_RIGHT;
+            const bool verticalSide = edge == WMSZ_TOP || edge == WMSZ_BOTTOM;
+            const bool widthDriven = horizontalSide || (!verticalSide && m_widthHeightRatio >= 1.0f);
+            m_nativeSizing = true;
+            const qreal scale = devicePixelRatioF();
+            const QSize logical(qRound((width - frameWidth) / scale), qRound((height - frameHeight) / scale));
+            const QSize fitted = aspectWindowSize(logical, widthDriven);
+            const int fittedWidth = qRound(fitted.width() * scale) + frameWidth;
+            const int fittedHeight = qRound(fitted.height() * scale) + frameHeight;
+            if (verticalSide) {
+                proposed.left += (width - fittedWidth) / 2;
+            } else if (left) {
+                proposed.left = proposed.right - fittedWidth;
+            }
+            if (horizontalSide) {
+                proposed.top += (height - fittedHeight) / 2;
+            } else if (top) {
+                proposed.top = proposed.bottom - fittedHeight;
+            }
+            proposed.right = proposed.left + fittedWidth;
+            proposed.bottom = proposed.top + fittedHeight;
+            if (result) {
+                *result = TRUE;
+            }
+            return true;
+        }
+    }
+    if (!msg || msg->message != WM_INPUT || windowsMouseOwner != this
+        || msg->hwnd != reinterpret_cast<HWND>(m_rawMouseWindow)) {
+        return QWidget::nativeEvent(eventType, message, result);
+    }
+
+    const auto inputCode = GET_RAWINPUT_CODE_WPARAM(msg->wParam);
+    if (inputCode == RIM_INPUT && m_mouseLookGrabbed && isVisible() && isActiveWindow()
+        && msg->hwnd == GetForegroundWindow() && !keyMapEditorOpen()) {
+        RAWINPUT packet = {};
+        UINT size = sizeof(packet);
+        const auto read = GetRawInputData(reinterpret_cast<HRAWINPUT>(msg->lParam), RID_INPUT,
+                                          &packet, &size, sizeof(RAWINPUTHEADER));
+        if (read == sizeof(packet) && packet.header.dwType == RIM_TYPEMOUSE) {
+            const auto &mouse = packet.data.mouse;
+            if (mouse.usFlags & MOUSE_MOVE_ABSOLUTE) {
+                m_relativeMouseTimer.stop();
+                flushRelativeMouse();
+                m_relativeMouse = false;
+            } else if (mouse.lLastX || mouse.lLastY) {
+                m_relativeMouse = true;
+                m_relativeMouseDelta += QPointF(mouse.lLastX, mouse.lLastY);
+                if (!m_relativeMouseTimer.isActive()) {
+                    m_relativeMouseTimer.start();
+                }
+            }
+        }
+    }
+
+    // Foreground WM_INPUT requires default Win32 cleanup even when handled.
+    if (inputCode == RIM_INPUT) {
+        DefWindowProcW(msg->hwnd, msg->message, msg->wParam, msg->lParam);
+    }
+    if (result) {
+        *result = 0;
+    }
+    return true;
+}
+#endif
 
 void VideoForm::onFrame(int width, int height, uint8_t *dataY, uint8_t *dataU, uint8_t *dataV, int linesizeY, int linesizeU, int linesizeV)
 {
@@ -846,10 +1134,26 @@ void VideoForm::staysOnTop(bool top)
 
 void VideoForm::mousePressEvent(QMouseEvent *event)
 {
+    m_controlSwitchPressed = false;
     if (keyMapEditorOpen()) {
         event->accept();
         return;
     }
+#ifdef Q_OS_WIN32
+    flushRelativeMouse();
+#endif
+    QWidget *vw = videoWidget();
+    const bool overVideo = vw && vw->rect().contains(vw->mapFrom(this, event->pos()));
+    m_ignoredMarginButtons &= ~Qt::MouseButtons(event->button());
+    if (!overVideo && (isMaximized() || isFullScreen())) {
+        m_ignoredMarginButtons |= event->button();
+        event->accept();
+        return;
+    }
+    if (overVideo) {
+        setFocus(Qt::MouseFocusReason);
+    }
+
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (event->button() == Qt::MiddleButton) {
         if (device && !device->isCurrentCustomKeymap()) {
@@ -873,8 +1177,7 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
         QPointF globalPos = event->globalPosition();
 #endif
 
-    QWidget *vw = videoWidget();
-    if (vw && vw->geometry().contains(event->pos())) {
+    if (overVideo) {
         if (!device) {
             return;
         }
@@ -899,10 +1202,18 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
 
 void VideoForm::mouseReleaseEvent(QMouseEvent *event)
 {
+    if (m_ignoredMarginButtons.testFlag(event->button())) {
+        m_ignoredMarginButtons &= ~Qt::MouseButtons(event->button());
+        event->accept();
+        return;
+    }
     if (keyMapEditorOpen()) {
         event->accept();
         return;
     }
+#ifdef Q_OS_WIN32
+    flushRelativeMouse();
+#endif
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (m_dragPosition.isNull()) {
         if (!device) {
@@ -947,6 +1258,16 @@ void VideoForm::mouseMoveEvent(QMouseEvent *event)
         event->accept();
         return;
     }
+    if (m_ignoredMarginButtons & event->buttons()) {
+        event->accept();
+        return;
+    }
+#ifdef Q_OS_WIN32
+    if (hasRelativeMouseCapture()) {
+        event->accept();
+        return;
+    }
+#endif
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
         QPointF localPos = event->localPos();
         QPointF globalPos = event->globalPos();
@@ -956,15 +1277,18 @@ void VideoForm::mouseMoveEvent(QMouseEvent *event)
 #endif
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     QWidget *vw = videoWidget();
-    if (vw && vw->geometry().contains(event->pos())) {
+    if (vw && vw->rect().contains(vw->mapFrom(this, event->pos()))) {
         if (!device) {
             return;
         }
         QPointF mappedPos = vw->mapFrom(this, localPos.toPoint());
         QMouseEvent newEvent(event->type(), mappedPos, globalPos, event->button(), event->buttons(), event->modifiers());
+        if (isActiveWindow()) {
+            device->setCustomKeymapCursorActive(true);
+        }
         emit device->mouseEvent(&newEvent, m_frameSize, vw->size());
     } else if (!m_dragPosition.isNull()) {
-        if (event->buttons() & Qt::LeftButton) {
+        if (!isMaximized() && !isFullScreen() && (event->buttons() & Qt::LeftButton)) {
             move(globalPos.toPoint() - m_dragPosition);
             event->accept();
         }
@@ -979,8 +1303,14 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
     }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     QWidget *vw = videoWidget();
-    if (event->button() == Qt::LeftButton && vw && !vw->geometry().contains(event->pos())) {
-        if (!isMaximized()) {
+    const bool overVideo = vw && vw->rect().contains(vw->mapFrom(this, event->pos()));
+    if (!overVideo) {
+        if (isMaximized() || isFullScreen()) {
+            m_ignoredMarginButtons |= event->button();
+            event->accept();
+            return;
+        }
+        if (event->button() == Qt::LeftButton && vw) {
             removeBlackRect();
         }
     }
@@ -989,7 +1319,7 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
         emit device->postBackOrScreenOn(event->type() == QEvent::MouseButtonPress);
     }
 
-    if (vw && vw->geometry().contains(event->pos())) {
+    if (overVideo) {
         if (!device) {
             return;
         }
@@ -1018,7 +1348,7 @@ void VideoForm::wheelEvent(QWheelEvent *event)
         return;
     }
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
-    if (vw->geometry().contains(event->position().toPoint())) {
+    if (vw->rect().contains(vw->mapFrom(this, event->position().toPoint()))) {
         if (!device) {
             return;
         }
@@ -1026,7 +1356,7 @@ void VideoForm::wheelEvent(QWheelEvent *event)
         QWheelEvent wheelEvent(
             pos, event->globalPosition(), event->pixelDelta(), event->angleDelta(), event->buttons(), event->modifiers(), event->phase(), event->inverted());
 #else
-    if (vw->geometry().contains(event->pos())) {
+    if (vw->rect().contains(vw->mapFrom(this, event->pos()))) {
         if (!device) {
             return;
         }
@@ -1040,37 +1370,97 @@ void VideoForm::wheelEvent(QWheelEvent *event)
     }
 }
 
+bool VideoForm::event(QEvent *event)
+{
+    if (m_controlSwitchPressed && event->type() == QEvent::ShortcutOverride
+        && static_cast<QKeyEvent *>(event)->key() != Qt::Key_Control
+        && !static_cast<QKeyEvent *>(event)->isAutoRepeat()) {
+        m_controlSwitchPressed = false;
+    }
+    const bool handled = QWidget::event(event);
+#ifdef Q_OS_WIN32
+    if (m_mouseLookGrabbed
+        && (event->type() == QEvent::Move || event->type() == QEvent::Resize || event->type() == QEvent::WinIdChange
+            || event->type() == QEvent::Show || event->type() == QEvent::Hide || event->type() == QEvent::ActivationChange
+            || event->type() == QEvent::WindowStateChange)) {
+        updateWindowsMouseCapture();
+    }
+#endif
+    return handled;
+}
+
 void VideoForm::keyPressEvent(QKeyEvent *event)
 {
+    if (event->key() == Qt::Key_VolumeDown || event->key() == Qt::Key_VolumeUp
+        || event->key() == Qt::Key_VolumeMute || event->key() == Qt::Key_MonBrightnessUp
+        || event->key() == Qt::Key_MonBrightnessDown) {
+        event->ignore();
+        return;
+    }
     if (keyMapEditorOpen()) {
         event->accept();
         return;
     }
-    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
-    if (!device) {
+    if (m_controlSwitch && event->key() == Qt::Key_Control) {
+        if (!event->isAutoRepeat()) {
+            const auto otherModifiers = Qt::AltModifier | Qt::MetaModifier;
+            m_controlSwitchPressed = !(event->modifiers() & otherModifiers);
+        }
+        event->accept();
         return;
     }
+    if (!event->isAutoRepeat()) m_controlSwitchPressed = false;
     if (Qt::Key_Escape == event->key() && !event->isAutoRepeat() && isFullScreen()) {
         switchFullScreen();
     }
+    forwardKeyInput(event);
+}
 
-    QWidget *vw = videoWidget();
-    QSize widgetSize = vw ? vw->size() : m_frameSize;
-    emit device->keyEvent(event, m_frameSize, widgetSize);
+bool VideoForm::focusNextPrevChild(bool next)
+{
+    // QWidget otherwise handles Tab as focus traversal before keyPressEvent.
+    return keyMapEditorOpen() && QWidget::focusNextPrevChild(next);
 }
 
 void VideoForm::keyReleaseEvent(QKeyEvent *event)
 {
+    if (event->key() == Qt::Key_VolumeDown || event->key() == Qt::Key_VolumeUp
+        || event->key() == Qt::Key_VolumeMute || event->key() == Qt::Key_MonBrightnessUp
+        || event->key() == Qt::Key_MonBrightnessDown) {
+        event->ignore();
+        return;
+    }
     if (keyMapEditorOpen()) {
         event->accept();
         return;
     }
+    if (m_controlSwitch && event->key() == Qt::Key_Control) {
+        if (!event->isAutoRepeat() && m_controlSwitchPressed) {
+            m_controlSwitchPressed = false;
+            // Dispatch on release so Ctrl shortcuts can cancel the pending switch.
+            QKeyEvent switchPress(QEvent::KeyPress, Qt::Key_Control, Qt::ControlModifier);
+            forwardKeyInput(&switchPress);
+        }
+        event->accept();
+        return;
+    }
+    forwardKeyInput(event);
+}
+
+void VideoForm::forwardKeyInput(QKeyEvent *event)
+{
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
     }
+#ifdef Q_OS_WIN32
+    flushRelativeMouse();
+#endif
+    if (isActiveWindow()) {
+        device->setCustomKeymapCursorActive(true);
+    }
     QWidget *vw = videoWidget();
-    QSize widgetSize = vw ? vw->size() : m_frameSize;
+    const QSize widgetSize = vw ? vw->size() : m_frameSize;
     emit device->keyEvent(event, m_frameSize, widgetSize);
 }
 
@@ -1120,42 +1510,51 @@ void VideoForm::resizeEvent(QResizeEvent *event)
         }
         return;
     }
-
-    QSize goodSize = ui->keepRatioWidget->goodSize();
-    if (goodSize.isEmpty()) {
+    if (isMaximized() || isFullScreen()) {
         return;
     }
-    QSize curSize = size();
-    // 限制VideoForm尺寸不能小于keepRatioWidget good size
+
+    if (m_widthHeightRatio <= 0.0f) {
+        return;
+    }
+#ifdef Q_OS_WIN32
+    if (m_nativeSizing) {
+        return;
+    }
+#endif
+    const QSize current = size();
+    const QSize fitted = aspectWindowSize(current, m_widthHeightRatio >= 1.0f);
+    // Some window managers round the framed size by a logical pixel.
+    if (qAbs(current.width() - fitted.width()) > 1
+        || qAbs(current.height() - fitted.height()) > 1) {
+        QTimer::singleShot(0, this, [this, current]() {
+#ifdef Q_OS_WIN32
+            if (m_nativeSizing) {
+                return;
+            }
+#endif
+            if (size() == current) {
+                fitRestoredWindow();
+            }
+        });
+    }
+}
+
+QSize VideoForm::aspectWindowSize(const QSize &size, bool widthDriven) const
+{
     const QMargins margins = layout()->contentsMargins();
     const int toolbarWidth = m_toolBarVisible && m_toolBarContainer ? m_toolBarContainer->width() : 0;
-    if (m_widthHeightRatio > 1.0f) {
-        // Landscape video needs enough height for the full image and frame.
-        const int minimumHeight = goodSize.height() + margins.top() + margins.bottom();
-        if (curSize.height() <= minimumHeight) {
-            setMinimumHeight(minimumHeight);
-        } else {
-            setMinimumHeight(0);
-        }
-    } else if (!m_flexDisplay && m_widthHeightRatio > 0.0f) {
-        // Portrait video uses the window height as its scale. Account for the
-        // sidebar so narrowing the window cannot crop the left or right edges.
-        int displayHeight = qMax(1, curSize.height() - margins.top() - margins.bottom());
-        const QRect screenRect = getScreenRect();
-        const int maxDisplayWidth = screenRect.width() - margins.left() - margins.right() - toolbarWidth;
-        if (maxDisplayWidth > 0 && displayHeight * m_widthHeightRatio > maxDisplayWidth) {
-            displayHeight = qMax(1, int(maxDisplayWidth / m_widthHeightRatio));
-            resize(curSize.width(), displayHeight + margins.top() + margins.bottom());
-            return;
-        }
-        const int minimumWidth = int(displayHeight * m_widthHeightRatio + 0.999f)
-            + margins.left() + margins.right() + toolbarWidth;
-        if (curSize.width() <= minimumWidth) {
-            setMinimumWidth(minimumWidth);
-        } else {
-            setMinimumWidth(0);
-        }
+    const int extraWidth = margins.left() + margins.right() + toolbarWidth;
+    const int extraHeight = margins.top() + margins.bottom();
+    const QSize minimum = minimumSize().expandedTo(minimumSizeHint());
+    const int minWidth = qMax(1, minimum.width() - extraWidth);
+    const int minHeight = qMax(1, minimum.height() - extraHeight);
+    if (widthDriven) {
+        const int width = qMax(size.width() - extraWidth, qMax(minWidth, qCeil(minHeight * m_widthHeightRatio)));
+        return QSize(width + extraWidth, qMax(1, qRound(width / m_widthHeightRatio)) + extraHeight);
     }
+    const int height = qMax(size.height() - extraHeight, qMax(minHeight, qCeil(minWidth / m_widthHeightRatio)));
+    return QSize(qMax(1, qRound(height * m_widthHeightRatio)) + extraWidth, height + extraHeight);
 }
 
 void VideoForm::closeEvent(QCloseEvent *event)
@@ -1168,10 +1567,13 @@ void VideoForm::closeEvent(QCloseEvent *event)
     if (!device) {
         return;
     }
-    QRect saved = geometry();
-    saved.setWidth(qMax(1, saved.width() - m_keyMapAddedWidth));
-    Config::getInstance().setRect(device->getSerial(), saved);
+    const bool maximized = isFullScreen() ? m_wasMaximizedBeforeFullScreen
+                                         : windowState().testFlag(Qt::WindowMaximized);
+    const QRect restored = normalGeometry();
+    QRect saved = restored.isValid() ? restored : geometry();
+    Config::getInstance().setRect(device->getSerial(), saved, maximized);
     if (!m_deviceDisconnected) {
+        emit manualCloseRequested();
         device->disconnectDevice();
     }
 }
@@ -1184,47 +1586,69 @@ void VideoForm::closeAfterDisconnect()
 
 void VideoForm::restoreWindowGeometry(QRect geometry)
 {
-    // Derive the required width from the saved height and the actual stream
-    // ratio. The child widget may not have completed layout yet at this point.
-    if (!m_flexDisplay && m_widthHeightRatio > 0.0f && m_widthHeightRatio < 1.0f) {
-        const QMargins margins = layout()->contentsMargins();
-        const int toolbarWidth = m_toolBarVisible && m_toolBarContainer ? m_toolBarContainer->width() : 0;
-        int displayHeight = qMax(1, geometry.height() - margins.top() - margins.bottom());
-        const QRect screenRect = getScreenRect();
-        const int maxDisplayWidth = screenRect.width() - margins.left() - margins.right() - toolbarWidth;
-        if (maxDisplayWidth > 0 && displayHeight * m_widthHeightRatio > maxDisplayWidth) {
-            displayHeight = qMax(1, int(maxDisplayWidth / m_widthHeightRatio));
-            geometry.setHeight(displayHeight + margins.top() + margins.bottom());
+    if (!m_flexDisplay && m_widthHeightRatio > 0.0f) {
+        const QSize available = getScreenRect().size();
+        const QSize bounded = available.isEmpty() ? geometry.size() : geometry.size().boundedTo(available);
+        QSize fitted = aspectWindowSize(bounded, m_widthHeightRatio >= 1.0f);
+        if (fitted.width() > bounded.width() || fitted.height() > bounded.height()) {
+            fitted = aspectWindowSize(bounded, m_widthHeightRatio < 1.0f);
         }
-        const int requiredWidth = int(displayHeight * m_widthHeightRatio + 0.999f)
-            + margins.left() + margins.right() + toolbarWidth;
-        geometry.setWidth(qMax(geometry.width(), requiredWidth));
+        geometry.setSize(fitted);
     }
 
-    resize(geometry.size());
-    setGeometry(geometry);
+    if (geometry != this->geometry()) {
+        setGeometry(geometry);
+    }
+}
+
+void VideoForm::fitRestoredWindow()
+{
+    if (m_flexDisplay || m_widthHeightRatio <= 0.0f || keyMapEditorOpen()
+        || isFullScreen() || isMaximized() || isMinimized()) {
+        return;
+    }
+
+    QRect restored = geometry();
+    const QMargins margins = layout()->contentsMargins();
+    const int toolbarWidth = m_toolBarVisible && m_toolBarContainer ? m_toolBarContainer->width() : 0;
+    const QSize decorations(margins.left() + margins.right() + toolbarWidth,
+                            margins.top() + margins.bottom());
+    QSize video = restored.size() - decorations;
+    // The system restores the old rectangle even when the phone rotated while
+    // maximized. Transfer its long dimension to the current video orientation.
+    if (video.width() != video.height() && (video.width() > video.height()) != (m_widthHeightRatio >= 1.0f)) {
+        video.transpose();
+        restored.setSize(video + decorations);
+    }
+    restoreWindowGeometry(restored);
 }
 
 void VideoForm::changeEvent(QEvent *event)
 {
     QWidget::changeEvent(event);
     if (event->type() == QEvent::WindowStateChange) {
+        m_dragPosition = {};
+        ui->keepRatioWidget->setFitInside(isMaximized() && !isFullScreen());
         syncKeyMapGeometry();
+        const auto oldState = static_cast<QWindowStateChangeEvent *>(event)->oldState();
+        if (!isMaximized() && !isFullScreen() && (oldState & (Qt::WindowMaximized | Qt::WindowFullScreen))) {
+            QTimer::singleShot(0, this, &VideoForm::fitRestoredWindow);
+        }
     }
-    if (event->type() != QEvent::ActivationChange || !m_hasVideoFrame || !m_keyMapPane) {
+    if (event->type() != QEvent::ActivationChange) {
         return;
     }
-    if (isActiveWindow()) {
-        auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
-        if (device) {
-            device->setCustomKeymapCursorActive(true);
-        }
+    const bool active = isActiveWindow();
+    if (auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial)) {
+        device->setCustomKeymapCursorActive(active);
+    }
+    if (!m_hasVideoFrame || !m_keyMapPane) {
+        return;
+    }
+    if (active) {
         activatePendingKeyMap();
     } else {
-        auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
-        if (device) {
-            device->setCustomKeymapCursorActive(false);
-        }
+        m_controlSwitchPressed = false;
         if (!keyMapEditorOpen()) {
             suspendKeyMapInput();
             if (isHost()) {
@@ -1236,6 +1660,18 @@ void VideoForm::changeEvent(QEvent *event)
 
 bool VideoForm::eventFilter(QObject *watched, QEvent *event)
 {
+    const auto type = event->type();
+    if (m_toolBarContainer && (type == QEvent::ShortcutOverride || type == QEvent::KeyPress || type == QEvent::KeyRelease)) {
+        auto *widget = qobject_cast<QWidget *>(watched);
+        auto *key = static_cast<QKeyEvent *>(event);
+        if (widget && widget->window() == this && key->key() == Qt::Key_Space
+            && (widget == m_toolBarContainer || m_toolBarContainer->isAncestorOf(widget))) {
+            if (type == QEvent::KeyPress) keyPressEvent(key);
+            if (type == QEvent::KeyRelease) keyReleaseEvent(key);
+            key->accept();
+            return true;
+        }
+    }
     if (watched == videoWidget() && (event->type() == QEvent::Resize || event->type() == QEvent::Move)) {
         syncKeyMapGeometry();
     }

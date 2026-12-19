@@ -3,6 +3,43 @@
 <TS version="2.1" language="ar">
 <context>
     <name>Dialog</name>
+    <message><source>Control with display</source><translation>التحكّم مع العرض</translation></message>
+    <message><source>Control without display</source><translation>التحكّم بدون عرض</translation></message>
+    <message><source>Control without display connected to %1.</source><translation>تم التحكّم بدون عرض بالجهاز %1.</translation></message>
+    <message><source>Control without display disconnected.</source><translation>انقطع اتصال التحكّم بدون عرض.</translation></message>
+    <message><source>Restore session after connection returns</source><translation>استعادة الجلسة عند عودة الاتصال</translation></message>
+    <message><source>Reconnecting to %1…</source><translation>جارٍ إعادة الاتصال بـ %1…</translation></message>
+    <message><source>Sensor privacy depends on the phone's Android build and permissions.</source><translation>تعتمد خصوصية المستشعرات على إصدار أندرويد وصلاحيات الهاتف.</translation></message>
+    <message><source>This phone does not expose a supported global Sensors Off control.</source><translation>لا يوفّر هذا الهاتف طريقة مدعومة لإيقاف جميع المستشعرات.</translation></message>
+    <message><source>Android denied permission to change global sensor privacy.</source><translation>رفض أندرويد صلاحية تغيير خصوصية المستشعرات العامة.</translation></message>
+    <message>
+        <source>USB control only</source>
+        <translation>تحكّم عبر USB فقط</translation>
+    </message>
+    <message>
+        <source>USB control is already connected.</source>
+        <translation>التحكّم عبر USB متصل بالفعل.</translation>
+    </message>
+    <message>
+        <source>Looking for a USB phone…</source>
+        <translation>جارٍ البحث عن هاتف عبر USB…</translation>
+    </message>
+    <message>
+        <source>Connect one USB phone to use control only.</source>
+        <translation>صِل هاتفاً واحداً عبر USB لاستخدام التحكّم فقط.</translation>
+    </message>
+    <message>
+        <source>Disconnect this phone's mirror before starting control only.</source>
+        <translation>أوقف عرض هذا الهاتف قبل تشغيل التحكّم فقط.</translation>
+    </message>
+    <message>
+        <source>USB control connected to %1.</source>
+        <translation>اتصل التحكّم عبر USB بـ %1.</translation>
+    </message>
+    <message>
+        <source>USB control disconnected.</source>
+        <translation>انقطع التحكّم عبر USB.</translation>
+    </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="+429"/>
         <source>Connections</source>
@@ -619,9 +656,120 @@
         <source>Clear History</source>
         <translation>مسح السجل</translation>
     </message>
+    <message>
+        <source>Reopen mirror after USB reconnect</source>
+        <translation>إعادة فتح العرض عند عودة USB</translation>
+    </message>
+    <message>
+        <source>Reconnecting to %1 over USB…</source>
+        <translation>إعادة الاتصال بـ %1 عبر USB…</translation>
+    </message>
+    <message>
+        <source>Sensor privacy</source>
+        <translation>خصوصية المستشعرات</translation>
+    </message>
+    <message>
+        <source>Turn sensors off</source>
+        <translation>إيقاف المستشعرات</translation>
+    </message>
+    <message>
+        <source>Turn sensors on</source>
+        <translation>تشغيل المستشعرات</translation>
+    </message>
+    <message>
+        <source>Select a device.</source>
+        <translation>اختر جهازاً.</translation>
+    </message>
+    <message>
+        <source>The phone rejected the Sensors Off command.</source>
+        <translation>رفض الهاتف أمر إيقاف المستشعرات.</translation>
+    </message>
+    <message>
+        <source>Sensor changes use the Redmi Note 9S Android 12 profile. Status checks are read-only.</source>
+        <translation>تستخدم تغييرات المستشعرات إعداد Redmi Note 9S على Android 12. فحص الحالة للقراءة فقط.</translation>
+    </message>
+    <message>
+        <source>Could not identify the phone's Android build.</source>
+        <translation>تعذّر تحديد إصدار أندرويد على الهاتف.</translation>
+    </message>
+    <message>
+        <source>Sensor changes are available only on the verified Redmi Note 9S Android 12 profile.</source>
+        <translation>تغيير حالة المستشعرات متاح لإعداد Redmi Note 9S على Android 12 الذي تم التحقق منه فقط.</translation>
+    </message>
+    <message>
+        <source>Check status</source>
+        <translation>فحص الحالة</translation>
+    </message>
+    <message>
+        <source>Sensors Off is active.</source>
+        <translation>وضع إيقاف المستشعرات مفعّل.</translation>
+    </message>
+    <message>
+        <source>Sensor access is not blocked globally.</source>
+        <translation>الحظر العام للمستشعرات متوقف.</translation>
+    </message>
+    <message>
+        <source>Sensor privacy differs between Android users.</source>
+        <translation>تختلف حالة خصوصية المستشعرات بين مستخدمي أندرويد.</translation>
+    </message>
+    <message>
+        <source>Android denied access to the sensor privacy status.</source>
+        <translation>رفض أندرويد صلاحية قراءة حالة خصوصية المستشعرات.</translation>
+    </message>
+    <message>
+        <source>Sensor privacy service is unavailable on this phone.</source>
+        <translation>خدمة خصوصية المستشعرات غير متوفرة على هذا الهاتف.</translation>
+    </message>
+    <message>
+        <source>Could not read the Sensors Off state on this phone.</source>
+        <translation>تعذّرت قراءة حالة إيقاف المستشعرات على هذا الهاتف.</translation>
+    </message>
+    <message>
+        <source>Command accepted. %1</source>
+        <translation>قُبل الأمر. %1</translation>
+    </message>
+    <message>
+        <source>The reported state did not match the request. %1</source>
+        <translation>الحالة المقروءة تختلف عن الحالة المطلوبة. %1</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Native audio is unavailable on %1. Switching to sndcpy.</source>
+        <translation>نقل الصوت المدمج غير متاح على %1. جارٍ التحويل إلى sndcpy.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Could not start audio output on the computer.</source>
+        <translation>تعذّر بدء تشغيل الصوت على الكمبيوتر.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>AAC decoding is unavailable on this computer. Using uncompressed native audio.</source>
+        <translation>فك ترميز AAC غير متاح على هذا الكمبيوتر. جارٍ استخدام نقل الصوت المدمج غير المضغوط (PCM).</translation>
+    </message>
 </context>
 <context>
     <name>KeyMapEditor</name>
+    <message>
+        <source>Move and sprint while the pointer is visible</source>
+        <translation>المشي والركض أثناء ظهور المؤشر</translation>
+    </message>
+    <message>
+        <source>Apply keymap in</source>
+        <translation>تطبيق الخريطة في</translation>
+    </message>
+    <message>
+        <source>Landscape and portrait</source>
+        <translation>أفقي وعمودي</translation>
+    </message>
+    <message>
+        <source>Landscape only</source>
+        <translation>أفقي فقط</translation>
+    </message>
+    <message>
+        <source>Portrait only</source>
+        <translation>عمودي فقط</translation>
+    </message>
     <message>
         <location filename="../../ui/keymapeditor.cpp" line="+101"/>
         <source>Up</source>
@@ -925,6 +1073,62 @@
         <location line="+3"/>
         <source>Add at least one tap to control %1.</source>
         <translation>أضف نقرة على الأقل إلى عنصر التحكم %1.</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>إطلاق النار</translation>
+    </message>
+    <message>
+        <source>Random touch inside marker</source>
+        <translation>لمس عشوائي داخل العلامة</translation>
+    </message>
+    <message>
+        <source>Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls.</source>
+        <translation>ضع العلامة بالكامل فوق زر اللعبة. قد يفعّل اللمس العشوائي عناصر تحكم مجاورة إذا تداخلت معها العلامة.</translation>
+    </message>
+    <message>
+        <source>Move touch while firing</source>
+        <translation>تحريك اللمسة أثناء إطلاق النار</translation>
+    </message>
+    <message>
+        <source>Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position.</source>
+        <translation>قد تؤدي حركة اللمسة إلى تغيير التصويب أو سحب زر اللعبة. أوقفها لتثبيت موضع اللمسة الأول.</translation>
+    </message>
+    <message>
+        <source>Random mouse-look start area</source>
+        <translation>منطقة بدء عشوائية لنظر الماوس</translation>
+    </message>
+    <message>
+        <source>Drag the rectangle edges to resize the touch start area.</source>
+        <translation>اسحب حواف المستطيل لتغيير حجم منطقة بدء اللمس.</translation>
+    </message>
+    <message>
+        <source>Random free-look start</source>
+        <translation>بدء النظر الحر بلمسة عشوائية</translation>
+    </message>
+    <message>
+        <source>Vary joystick touch path</source>
+        <translation>تنويع مسار لمس عصا الحركة</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>إظهار أسماء المفاتيح فقط أثناء اللعب</translation>
+    </message>
+    <message>
+        <source>Remove the selected control from this mapping?</source>
+        <translation>هل تريد حذف العنصر المحدد من تعيين الأزرار؟</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Free look size (%)</source>
+        <translation>حجم زر النظر الحر (٪)</translation>
     </message>
 </context>
 <context>
@@ -1285,6 +1489,16 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</source
 </context>
 <context>
     <name>VideoForm</name>
+    <message><source>Typing enabled</source><translation>الكتابة مفعّلة</translation></message>
+    <message><source>Typing disabled</source><translation>الكتابة معطّلة</translation></message>
+    <message>
+        <source>Buttons</source>
+        <translation>الأزرار</translation>
+    </message>
+    <message>
+        <source>Move editor to the other side</source>
+        <translation>نقل المحرّر للطرف الآخر</translation>
+    </message>
     <message>
         <location filename="../../ui/toolform.cpp" line="+33"/>
         <location line="+18"/>
@@ -1388,6 +1602,14 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</source
         <location line="+7"/>
         <source>Could not save the key mapping %1.</source>
         <translation>تعذّر حفظ خريطة المفاتيح %1.</translation>
+    </message>
+    <message>
+        <source>Discard changes</source>
+        <translation>تجاهل التغييرات</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
     </message>
 </context>
 <context>
@@ -1661,6 +1883,215 @@ Using on non-MTK devices may cause encoding failure or visual artifacts.</source
         <location line="+16"/>
         <source>wireless disconnect</source>
         <translation>قطع الاتصال اللاسلكي</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="465"/>
+        <source>Audio mode</source>
+        <translation>وضع الصوت</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="476"/>
+        <source>No audio</source>
+        <translation>بدون صوت</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="481"/>
+        <source>Play on computer</source>
+        <translation>تشغيل الصوت على الكمبيوتر</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="486"/>
+        <source>Play on computer and mute phone</source>
+        <translation>تشغيل الصوت على الكمبيوتر وكتمه على الهاتف</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="491"/>
+        <source>Audio quality</source>
+        <translation>جودة الصوت</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="501"/>
+        <source>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</source>
+        <translation>اختر AAC المدمج أو PCM غير المضغوط أو وضع التوافق مع sndcpy.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="505"/>
+        <source>Compatibility (sndcpy)</source>
+        <translation>التوافق (sndcpy)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="510"/>
+        <source>Economy (AAC, 64 kbps)</source>
+        <translation>اقتصادي (AAC، 64 كيلوبت/ث)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="515"/>
+        <source>Balanced (AAC, 96 kbps)</source>
+        <translation>متوازن (AAC، 96 كيلوبت/ث)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="520"/>
+        <source>High (AAC, 160 kbps)</source>
+        <translation>عالٍ (AAC، 160 كيلوبت/ث)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="525"/>
+        <source>Uncompressed (native PCM)</source>
+        <translation>غير مضغوط (PCM مدمج)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="528"/>
+        <source>Playback buffer</source>
+        <translation>ذاكرة التخزين المؤقت للتشغيل</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="538"/>
+        <source>A smaller playback buffer reduces delay and may cause audio dropouts.</source>
+        <translation>تقليل ذاكرة التخزين المؤقت للتشغيل يخفّض التأخير وقد يسبّب تقطّع الصوت.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="542"/>
+        <source>Low delay (80 ms)</source>
+        <translation>تأخير منخفض (80 مللي ثانية)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="547"/>
+        <source>Balanced (110 ms)</source>
+        <translation>متوازن (110 مللي ثانية)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="552"/>
+        <source>Stable (150 ms)</source>
+        <translation>مستقر (150 مللي ثانية)</translation>
+    </message>
+</context>
+<context>
+    <name>ControlOnlyWindow</name>
+    <message><source>Select a game keymap for the current phone orientation. Esc releases control.</source><translation>اختر خريطة لعب تناسب اتجاه الهاتف الحالي. اضغط Esc لتحرير التحكّم.</translation></message>
+    <message><source>Game pointer</source><translation>مؤشر اللعب</translation></message>
+    <message><source>Android browsing pointer</source><translation>مؤشر تصفّح أندرويد</translation></message>
+    <message>
+        <source>Pointer speed (%1%)</source>
+        <translation>سرعة المؤشر (%1٪)</translation>
+    </message>
+    <message>
+        <source>Edit on phone</source>
+        <translation>تحرير على الهاتف</translation>
+    </message>
+    <message>
+        <source>Could not open the phone editor. Install the companion app and allow its overlay.</source>
+        <translation>تعذّر فتح محرّر الهاتف. ثبّت التطبيق المرافق واسمح له بالظهور فوق التطبيقات.</translation>
+    </message>
+    <message>
+        <source>Control only</source>
+        <translation>تحكّم فقط</translation>
+    </message>
+    <message>
+        <source>No keymap</source>
+        <translation>بدون خريطة أزرار</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>أفقي</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>عمودي</translation>
+    </message>
+    <message>
+        <source>Game keymap</source>
+        <translation>خريطة أزرار اللعب</translation>
+    </message>
+    <message>
+        <source>Game orientation</source>
+        <translation>اتجاه شاشة اللعب</translation>
+    </message>
+    <message>
+        <source>Capture mouse and keyboard</source>
+        <translation>التقاط الماوس والكيبورد</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>قطع الاتصال</translation>
+    </message>
+    <message>
+        <source>Control released.</source>
+        <translation>رجع التحكم إلى اللابتوب.</translation>
+    </message>
+    <message>
+        <source>Game mapping active. Ctrl switches to the phone pointer. Esc releases control.</source>
+        <translation>خريطة اللعب مفعّلة. Ctrl لمؤشر الهاتف وEsc لإرجاع التحكم إلى اللابتوب.</translation>
+    </message>
+    <message>
+        <source>Phone pointer active. Ctrl switches to the game mapping. Esc releases control.</source>
+        <translation>مؤشر الهاتف مفعّل. Ctrl لخريطة اللعب وEsc لإرجاع التحكم إلى اللابتوب.</translation>
+    </message>
+    <message>
+        <source>Could not capture the mouse.</source>
+        <translation>تعذّر التقاط الماوس.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone pointer.</source>
+        <translation>تعذّر تشغيل مؤشر الهاتف.</translation>
+    </message>
+    <message>
+        <source>Select a game keymap before switching to gameplay. Esc releases control.</source>
+        <translation>اختر خريطة أزرار قبل اللعب. اضغط Esc لإرجاع التحكم إلى اللابتوب.</translation>
+    </message>
+    <message>
+        <source>Phone orientation does not match the game setting, or its size is unavailable. Esc releases control.</source>
+        <translation>اتجاه الهاتف مختلف عن اتجاه اللعب، أو تعذّرت قراءة أبعاده. اضغط Esc لإرجاع التحكم إلى اللابتوب.</translation>
+    </message>
+    <message>
+        <source>Could not load the game keymap. Esc releases control.</source>
+        <translation>تعذّر تحميل خريطة اللعب. اضغط Esc لإرجاع التحكم إلى اللابتوب.</translation>
+    </message>
+</context>
+<context>
+    <name>PhoneKeymapSession</name>
+    <message>
+        <source>Phone editor startup timed out. Check the USB connection and overlay permission.</source>
+        <translation>انتهت مهلة تشغيل محرّر الهاتف. تحقق من اتصال USB وإذن الظهور فوق التطبيقات.</translation>
+    </message>
+    <message>
+        <source>Could not create the USB connection to the phone editor.</source>
+        <translation>تعذّر إنشاء اتصال USB بمحرّر الهاتف.</translation>
+    </message>
+    <message>
+        <source>Could not start ADB for the phone editor.</source>
+        <translation>تعذّر تشغيل ADB لمحرّر الهاتف.</translation>
+    </message>
+    <message>
+        <source>Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</source>
+        <translation>رفض أندرويد تثبيت محرّر الهاتف. تحقق من إشعار التثبيت وإعدادات تصحيح أخطاء USB.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone editor. Check the USB connection.</source>
+        <translation>تعذّر تشغيل محرّر الهاتف. تحقق من اتصال USB.</translation>
+    </message>
+    <message>
+        <source>The phone editor APK is missing from this QtScrcpy package.</source>
+        <translation>ملف تثبيت محرّر الهاتف مفقود من حزمة QtScrcpy.</translation>
+    </message>
+    <message>
+        <source>Installing the phone editor. Check the phone for an installation prompt.</source>
+        <translation>جارٍ تثبيت محرّر الهاتف. تحقق من ظهور طلب تثبيت على الهاتف.</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor…</source>
+        <translation>جارٍ فتح محرّر الهاتف…</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor. Allow display over other apps if Android asks.</source>
+        <translation>جارٍ فتح محرّر الهاتف. وافق على الظهور فوق التطبيقات إذا طلب أندرويد ذلك.</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor overlay permission…</source>
+        <translation>جارٍ التحقق من إذن الظهور فوق التطبيقات…</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor…</source>
+        <translation>جارٍ التحقق من محرّر الهاتف…</translation>
     </message>
 </context>
 </TS>

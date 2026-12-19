@@ -3,6 +3,43 @@
 <TS version="2.1" language="ja_JP">
 <context>
     <name>Dialog</name>
+    <message><source>Control with display</source><translation>画面表示あり</translation></message>
+    <message><source>Control without display</source><translation>画面表示なし</translation></message>
+    <message><source>Control without display connected to %1.</source><translation>%1 に画面表示なしで接続しました。</translation></message>
+    <message><source>Control without display disconnected.</source><translation>画面表示なしの接続が切断されました。</translation></message>
+    <message><source>Restore session after connection returns</source><translation>再接続時にセッションを復元</translation></message>
+    <message><source>Reconnecting to %1…</source><translation>%1 に再接続中…</translation></message>
+    <message><source>Sensor privacy depends on the phone's Android build and permissions.</source><translation>センサーのプライバシーは Android のビルドと権限に依存します。</translation></message>
+    <message><source>This phone does not expose a supported global Sensors Off control.</source><translation>この端末は対応する全センサーの切り替えを公開していません。</translation></message>
+    <message><source>Android denied permission to change global sensor privacy.</source><translation>Android が全センサーのプライバシー変更を拒否しました。</translation></message>
+    <message>
+        <source>USB control only</source>
+        <translation>USB 操作のみ</translation>
+    </message>
+    <message>
+        <source>USB control is already connected.</source>
+        <translation>USB 操作は接続済みです。</translation>
+    </message>
+    <message>
+        <source>Looking for a USB phone…</source>
+        <translation>USB 端末を検索中…</translation>
+    </message>
+    <message>
+        <source>Connect one USB phone to use control only.</source>
+        <translation>端末を1台 USB で接続してください。</translation>
+    </message>
+    <message>
+        <source>Disconnect this phone's mirror before starting control only.</source>
+        <translation>操作のみを開始する前にミラーリングを終了してください。</translation>
+    </message>
+    <message>
+        <source>USB control connected to %1.</source>
+        <translation>%1 に USB で接続しました。</translation>
+    </message>
+    <message>
+        <source>USB control disconnected.</source>
+        <translation>USB 操作を切断しました。</translation>
+    </message>
     <message>
         <source>Connections</source>
         <translation>接続</translation>
@@ -479,9 +516,120 @@
         <source>No wireless device found.</source>
         <translation>ワイヤレスデバイスが見つかりません。</translation>
     </message>
+    <message>
+        <source>Reopen mirror after USB reconnect</source>
+        <translation>USB の再接続後にミラーを開き直す</translation>
+    </message>
+    <message>
+        <source>Reconnecting to %1 over USB…</source>
+        <translation>%1 に USB で再接続しています…</translation>
+    </message>
+    <message>
+        <source>Sensor privacy</source>
+        <translation>センサーのプライバシー</translation>
+    </message>
+    <message>
+        <source>Turn sensors off</source>
+        <translation>センサーをオフにする</translation>
+    </message>
+    <message>
+        <source>Turn sensors on</source>
+        <translation>センサーをオンにする</translation>
+    </message>
+    <message>
+        <source>Select a device.</source>
+        <translation>端末を選択してください。</translation>
+    </message>
+    <message>
+        <source>The phone rejected the Sensors Off command.</source>
+        <translation>端末がセンサー オフのコマンドを拒否しました。</translation>
+    </message>
+    <message>
+        <source>Sensor changes use the Redmi Note 9S Android 12 profile. Status checks are read-only.</source>
+        <translation>センサー設定の変更には Redmi Note 9S の Android 12 プロファイルを使用します。状態確認は読み取り専用です。</translation>
+    </message>
+    <message>
+        <source>Could not identify the phone's Android build.</source>
+        <translation>端末の Android ビルドを特定できませんでした。</translation>
+    </message>
+    <message>
+        <source>Sensor changes are available only on the verified Redmi Note 9S Android 12 profile.</source>
+        <translation>センサー設定の変更は、検証済みの Redmi Note 9S の Android 12 プロファイルでのみ利用できます。</translation>
+    </message>
+    <message>
+        <source>Check status</source>
+        <translation>状態を確認</translation>
+    </message>
+    <message>
+        <source>Sensors Off is active.</source>
+        <translation>センサー オフは有効です。</translation>
+    </message>
+    <message>
+        <source>Sensor access is not blocked globally.</source>
+        <translation>センサーへのアクセスは全体ではブロックされていません。</translation>
+    </message>
+    <message>
+        <source>Sensor privacy differs between Android users.</source>
+        <translation>Android ユーザーによってセンサーのプライバシー設定が異なります。</translation>
+    </message>
+    <message>
+        <source>Android denied access to the sensor privacy status.</source>
+        <translation>Android がセンサーのプライバシー状態の読み取りを拒否しました。</translation>
+    </message>
+    <message>
+        <source>Sensor privacy service is unavailable on this phone.</source>
+        <translation>この端末ではセンサーのプライバシーサービスを利用できません。</translation>
+    </message>
+    <message>
+        <source>Could not read the Sensors Off state on this phone.</source>
+        <translation>この端末のセンサー オフの状態を取得できませんでした。</translation>
+    </message>
+    <message>
+        <source>Command accepted. %1</source>
+        <translation>コマンドが受理されました。%1</translation>
+    </message>
+    <message>
+        <source>The reported state did not match the request. %1</source>
+        <translation>報告された状態が要求と一致しません。%1</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Native audio is unavailable on %1. Switching to sndcpy.</source>
+        <translation>%1 では内蔵の音声転送を利用できません。sndcpy に切り替えます。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Could not start audio output on the computer.</source>
+        <translation>パソコンで音声出力を開始できませんでした。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>AAC decoding is unavailable on this computer. Using uncompressed native audio.</source>
+        <translation>このパソコンでは AAC をデコードできません。非圧縮のネイティブ PCM を使用します。</translation>
+    </message>
 </context>
 <context>
     <name>KeyMapEditor</name>
+    <message>
+        <source>Move and sprint while the pointer is visible</source>
+        <translation>ポインター表示中も移動とダッシュを有効にする</translation>
+    </message>
+    <message>
+        <source>Apply keymap in</source>
+        <translation>キーマップを適用する向き</translation>
+    </message>
+    <message>
+        <source>Landscape and portrait</source>
+        <translation>横向きと縦向き</translation>
+    </message>
+    <message>
+        <source>Landscape only</source>
+        <translation>横向きのみ</translation>
+    </message>
+    <message>
+        <source>Portrait only</source>
+        <translation>縦向きのみ</translation>
+    </message>
     <message>
         <source>Walk to joystick edge</source>
         <translation>ジョイスティックの端まで歩く</translation>
@@ -717,6 +865,62 @@
     <message>
         <source>Add at least one tap to control %1.</source>
         <translation>操作 %1 にタップを 1 つ以上追加してください。</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>射撃</translation>
+    </message>
+    <message>
+        <source>Random touch inside marker</source>
+        <translation>マーカー内をランダムにタッチ</translation>
+    </message>
+    <message>
+        <source>Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls.</source>
+        <translation>マーカー全体をゲーム内ボタンの上に置いてください。重なった部分へのランダムなタッチで、隣接する操作が反応することがあります。</translation>
+    </message>
+    <message>
+        <source>Move touch while firing</source>
+        <translation>射撃中にタッチを移動</translation>
+    </message>
+    <message>
+        <source>Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position.</source>
+        <translation>タッチを動かすと照準がずれたりゲーム内ボタンをドラッグしたりする場合があります。開始位置を保つにはオフにしてください。</translation>
+    </message>
+    <message>
+        <source>Random mouse-look start area</source>
+        <translation>マウス視点のランダムな開始領域</translation>
+    </message>
+    <message>
+        <source>Drag the rectangle edges to resize the touch start area.</source>
+        <translation>長方形の辺をドラッグしてタッチ開始領域の大きさを変更できます。</translation>
+    </message>
+    <message>
+        <source>Random free-look start</source>
+        <translation>フリールックのランダムな開始位置</translation>
+    </message>
+    <message>
+        <source>Vary joystick touch path</source>
+        <translation>ジョイスティックのタッチ軌跡に変化を付ける</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>プレイ中はキー名のみ表示</translation>
+    </message>
+    <message>
+        <source>Remove the selected control from this mapping?</source>
+        <translation>選択した操作をこのマッピングから削除しますか？</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Free look size (%)</source>
+        <translation>フリールックのサイズ (%)</translation>
     </message>
 </context>
 <context>
@@ -1007,6 +1211,16 @@ MTK 以外のデバイスで使用すると、エンコードに失敗したり�
 </context>
 <context>
     <name>VideoForm</name>
+    <message><source>Typing enabled</source><translation>文字入力は有効</translation></message>
+    <message><source>Typing disabled</source><translation>文字入力は無効</translation></message>
+    <message>
+        <source>Buttons</source>
+        <translation>ボタン</translation>
+    </message>
+    <message>
+        <source>Move editor to the other side</source>
+        <translation>エディターを反対側へ移動</translation>
+    </message>
     <message>
         <source>Phone window opacity (%1%)</source>
         <translation>端末ウィンドウの不透明度 (%1%)</translation>
@@ -1082,6 +1296,14 @@ MTK 以外のデバイスで使用すると、エンコードに失敗したり�
     <message>
         <source>file does not exist</source>
         <translation>ファイルが存在しません</translation>
+    </message>
+    <message>
+        <source>Discard changes</source>
+        <translation>変更を破棄</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1529,215 @@ MTK 以外のデバイスで使用すると、エンコードに失敗したり�
     <message>
         <source>Encoder Settings...</source>
         <translation>エンコーダー設定...</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="465"/>
+        <source>Audio mode</source>
+        <translation>音声モード</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="476"/>
+        <source>No audio</source>
+        <translation>音声なし</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="481"/>
+        <source>Play on computer</source>
+        <translation>パソコンで再生</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="486"/>
+        <source>Play on computer and mute phone</source>
+        <translation>パソコンで再生してスマートフォンを消音</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="491"/>
+        <source>Audio quality</source>
+        <translation>音質</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="501"/>
+        <source>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</source>
+        <translation>ネイティブ AAC、非圧縮 PCM、または互換モードの sndcpy を選択します。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="505"/>
+        <source>Compatibility (sndcpy)</source>
+        <translation>互換 (sndcpy)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="510"/>
+        <source>Economy (AAC, 64 kbps)</source>
+        <translation>省データ (AAC、64 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="515"/>
+        <source>Balanced (AAC, 96 kbps)</source>
+        <translation>バランス (AAC、96 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="520"/>
+        <source>High (AAC, 160 kbps)</source>
+        <translation>高音質 (AAC、160 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="525"/>
+        <source>Uncompressed (native PCM)</source>
+        <translation>非圧縮（ネイティブ PCM）</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="528"/>
+        <source>Playback buffer</source>
+        <translation>再生バッファー</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="538"/>
+        <source>A smaller playback buffer reduces delay and may cause audio dropouts.</source>
+        <translation>再生バッファーを小さくすると遅延が減り、音が途切れることがあります。</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="542"/>
+        <source>Low delay (80 ms)</source>
+        <translation>低遅延 (80 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="547"/>
+        <source>Balanced (110 ms)</source>
+        <translation>バランス (110 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="552"/>
+        <source>Stable (150 ms)</source>
+        <translation>安定 (150 ms)</translation>
+    </message>
+</context>
+<context>
+    <name>ControlOnlyWindow</name>
+    <message><source>Select a game keymap for the current phone orientation. Esc releases control.</source><translation>端末の向きに合うキーマップを選択してください。Esc で操作を解除します。</translation></message>
+    <message><source>Game pointer</source><translation>ゲーム用ポインター</translation></message>
+    <message><source>Android browsing pointer</source><translation>Android 操作用ポインター</translation></message>
+    <message>
+        <source>Pointer speed (%1%)</source>
+        <translation>ポインター速度（%1%）</translation>
+    </message>
+    <message>
+        <source>Edit on phone</source>
+        <translation>端末で編集</translation>
+    </message>
+    <message>
+        <source>Could not open the phone editor. Install the companion app and allow its overlay.</source>
+        <translation>端末エディターを開けません。補助アプリをインストールし、重ねて表示する権限を許可してください。</translation>
+    </message>
+    <message>
+        <source>Control only</source>
+        <translation>操作のみ</translation>
+    </message>
+    <message>
+        <source>No keymap</source>
+        <translation>キーマップなし</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>横向き</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>縦向き</translation>
+    </message>
+    <message>
+        <source>Game keymap</source>
+        <translation>ゲームのキーマップ</translation>
+    </message>
+    <message>
+        <source>Game orientation</source>
+        <translation>ゲーム画面の向き</translation>
+    </message>
+    <message>
+        <source>Capture mouse and keyboard</source>
+        <translation>マウスとキーボードをキャプチャ</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>切断</translation>
+    </message>
+    <message>
+        <source>Control released.</source>
+        <translation>操作を PC に戻しました。</translation>
+    </message>
+    <message>
+        <source>Game mapping active. Ctrl switches to the phone pointer. Esc releases control.</source>
+        <translation>キーマップが有効です。Ctrl で端末ポインター、Esc で操作を解除します。</translation>
+    </message>
+    <message>
+        <source>Phone pointer active. Ctrl switches to the game mapping. Esc releases control.</source>
+        <translation>端末ポインターが有効です。Ctrl でキーマップ、Esc で操作を解除します。</translation>
+    </message>
+    <message>
+        <source>Could not capture the mouse.</source>
+        <translation>マウスをキャプチャできませんでした。</translation>
+    </message>
+    <message>
+        <source>Could not start the phone pointer.</source>
+        <translation>端末ポインターを開始できませんでした。</translation>
+    </message>
+    <message>
+        <source>Select a game keymap before switching to gameplay. Esc releases control.</source>
+        <translation>ゲーム操作に切り替える前にキーマップを選んでください。Esc で解除します。</translation>
+    </message>
+    <message>
+        <source>Phone orientation does not match the game setting, or its size is unavailable. Esc releases control.</source>
+        <translation>端末の向きが設定と異なるか、画面サイズを取得できません。Esc で解除します。</translation>
+    </message>
+    <message>
+        <source>Could not load the game keymap. Esc releases control.</source>
+        <translation>キーマップを読み込めませんでした。Esc で解除します。</translation>
+    </message>
+</context>
+<context>
+    <name>PhoneKeymapSession</name>
+    <message>
+        <source>Phone editor startup timed out. Check the USB connection and overlay permission.</source>
+        <translation type="unfinished">Phone editor startup timed out. Check the USB connection and overlay permission.</translation>
+    </message>
+    <message>
+        <source>Could not create the USB connection to the phone editor.</source>
+        <translation type="unfinished">Could not create the USB connection to the phone editor.</translation>
+    </message>
+    <message>
+        <source>Could not start ADB for the phone editor.</source>
+        <translation type="unfinished">Could not start ADB for the phone editor.</translation>
+    </message>
+    <message>
+        <source>Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</source>
+        <translation type="unfinished">Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone editor. Check the USB connection.</source>
+        <translation type="unfinished">Could not start the phone editor. Check the USB connection.</translation>
+    </message>
+    <message>
+        <source>The phone editor APK is missing from this QtScrcpy package.</source>
+        <translation type="unfinished">The phone editor APK is missing from this QtScrcpy package.</translation>
+    </message>
+    <message>
+        <source>Installing the phone editor. Check the phone for an installation prompt.</source>
+        <translation type="unfinished">Installing the phone editor. Check the phone for an installation prompt.</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor…</source>
+        <translation type="unfinished">Opening the phone editor…</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor. Allow display over other apps if Android asks.</source>
+        <translation type="unfinished">Opening the phone editor. Allow display over other apps if Android asks.</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor overlay permission…</source>
+        <translation type="unfinished">Checking the phone editor overlay permission…</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor…</source>
+        <translation type="unfinished">Checking the phone editor…</translation>
     </message>
 </context>
 </TS>

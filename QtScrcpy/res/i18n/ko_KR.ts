@@ -3,6 +3,43 @@
 <TS version="2.1" language="ko">
 <context>
     <name>Dialog</name>
+    <message><source>Control with display</source><translation>화면 표시 제어</translation></message>
+    <message><source>Control without display</source><translation>화면 없이 제어</translation></message>
+    <message><source>Control without display connected to %1.</source><translation>%1에 화면 없이 연결했습니다.</translation></message>
+    <message><source>Control without display disconnected.</source><translation>화면 없는 연결이 끊겼습니다.</translation></message>
+    <message><source>Restore session after connection returns</source><translation>연결 복구 시 세션 복원</translation></message>
+    <message><source>Reconnecting to %1…</source><translation>%1에 다시 연결하는 중…</translation></message>
+    <message><source>Sensor privacy depends on the phone's Android build and permissions.</source><translation>센서 개인정보 보호는 Android 빌드와 권한에 따라 달라집니다.</translation></message>
+    <message><source>This phone does not expose a supported global Sensors Off control.</source><translation>이 휴대전화에서는 지원되는 전체 센서 끄기 기능을 사용할 수 없습니다.</translation></message>
+    <message><source>Android denied permission to change global sensor privacy.</source><translation>Android에서 전체 센서 개인정보 보호 변경 권한을 거부했습니다.</translation></message>
+    <message>
+        <source>USB control only</source>
+        <translation>USB 제어 전용</translation>
+    </message>
+    <message>
+        <source>USB control is already connected.</source>
+        <translation>USB 제어가 이미 연결되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Looking for a USB phone…</source>
+        <translation>USB 휴대전화를 찾는 중…</translation>
+    </message>
+    <message>
+        <source>Connect one USB phone to use control only.</source>
+        <translation>휴대전화 한 대를 USB로 연결하세요.</translation>
+    </message>
+    <message>
+        <source>Disconnect this phone's mirror before starting control only.</source>
+        <translation>제어 전용 사용 전에 미러링을 종료하세요.</translation>
+    </message>
+    <message>
+        <source>USB control connected to %1.</source>
+        <translation>%1에 USB로 연결했습니다.</translation>
+    </message>
+    <message>
+        <source>USB control disconnected.</source>
+        <translation>USB 제어가 끊어졌습니다.</translation>
+    </message>
     <message>
         <source>Connections</source>
         <translation>연결</translation>
@@ -479,9 +516,120 @@
         <source>No wireless device found.</source>
         <translation>무선 기기를 찾을 수 없습니다.</translation>
     </message>
+    <message>
+        <source>Reopen mirror after USB reconnect</source>
+        <translation>USB 재연결 후 미러 다시 열기</translation>
+    </message>
+    <message>
+        <source>Reconnecting to %1 over USB…</source>
+        <translation>USB로 %1에 다시 연결하는 중…</translation>
+    </message>
+    <message>
+        <source>Sensor privacy</source>
+        <translation>센서 개인정보 보호</translation>
+    </message>
+    <message>
+        <source>Turn sensors off</source>
+        <translation>센서 끄기</translation>
+    </message>
+    <message>
+        <source>Turn sensors on</source>
+        <translation>센서 켜기</translation>
+    </message>
+    <message>
+        <source>Select a device.</source>
+        <translation>기기를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>The phone rejected the Sensors Off command.</source>
+        <translation>휴대전화가 센서 끄기 명령을 거부했습니다.</translation>
+    </message>
+    <message>
+        <source>Sensor changes use the Redmi Note 9S Android 12 profile. Status checks are read-only.</source>
+        <translation>센서 변경에는 Redmi Note 9S Android 12 프로필이 사용됩니다. 상태 확인은 읽기 전용입니다.</translation>
+    </message>
+    <message>
+        <source>Could not identify the phone's Android build.</source>
+        <translation>휴대전화의 Android 빌드를 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Sensor changes are available only on the verified Redmi Note 9S Android 12 profile.</source>
+        <translation>센서 변경은 검증된 Redmi Note 9S Android 12 프로필에서만 가능합니다.</translation>
+    </message>
+    <message>
+        <source>Check status</source>
+        <translation>상태 확인</translation>
+    </message>
+    <message>
+        <source>Sensors Off is active.</source>
+        <translation>센서 끄기가 활성화되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Sensor access is not blocked globally.</source>
+        <translation>센서 접근이 전체적으로 차단되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Sensor privacy differs between Android users.</source>
+        <translation>Android 사용자마다 센서 개인정보 보호 상태가 다릅니다.</translation>
+    </message>
+    <message>
+        <source>Android denied access to the sensor privacy status.</source>
+        <translation>Android에서 센서 개인정보 보호 상태 읽기를 거부했습니다.</translation>
+    </message>
+    <message>
+        <source>Sensor privacy service is unavailable on this phone.</source>
+        <translation>이 휴대전화에서는 센서 개인정보 보호 서비스를 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not read the Sensors Off state on this phone.</source>
+        <translation>이 휴대전화에서 센서 끄기 상태를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Command accepted. %1</source>
+        <translation>명령을 수락했습니다. %1</translation>
+    </message>
+    <message>
+        <source>The reported state did not match the request. %1</source>
+        <translation>보고된 상태가 요청과 일치하지 않습니다. %1</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Native audio is unavailable on %1. Switching to sndcpy.</source>
+        <translation>%1에서 내장 오디오 전송을 사용할 수 없습니다. sndcpy로 전환합니다.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>Could not start audio output on the computer.</source>
+        <translation>컴퓨터에서 오디오 출력을 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp"/>
+        <source>AAC decoding is unavailable on this computer. Using uncompressed native audio.</source>
+        <translation>이 컴퓨터에서는 AAC를 디코딩할 수 없습니다. 비압축 네이티브 PCM을 사용합니다.</translation>
+    </message>
 </context>
 <context>
     <name>KeyMapEditor</name>
+    <message>
+        <source>Move and sprint while the pointer is visible</source>
+        <translation>포인터가 표시될 때 이동 및 달리기 허용</translation>
+    </message>
+    <message>
+        <source>Apply keymap in</source>
+        <translation>키맵 적용 방향</translation>
+    </message>
+    <message>
+        <source>Landscape and portrait</source>
+        <translation>가로 및 세로</translation>
+    </message>
+    <message>
+        <source>Landscape only</source>
+        <translation>가로만</translation>
+    </message>
+    <message>
+        <source>Portrait only</source>
+        <translation>세로만</translation>
+    </message>
     <message>
         <source>Walk to joystick edge</source>
         <translation>조이스틱 가장자리까지 걷기</translation>
@@ -717,6 +865,62 @@
     <message>
         <source>Add at least one tap to control %1.</source>
         <translation>컨트롤 %1에 탭을 하나 이상 추가하세요.</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>발사</translation>
+    </message>
+    <message>
+        <source>Random touch inside marker</source>
+        <translation>마커 안에서 무작위 터치</translation>
+    </message>
+    <message>
+        <source>Place the entire marker over the game button. Random touches in an overlapping area may activate adjacent controls.</source>
+        <translation>마커 전체를 게임 버튼 위에 놓으세요. 겹치는 영역의 무작위 터치가 인접한 조작을 활성화할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Move touch while firing</source>
+        <translation>발사 중 터치 이동</translation>
+    </message>
+    <message>
+        <source>Touch movement may change aim or drag the game button. Turn it off to hold the initial touch position.</source>
+        <translation>터치 이동으로 조준이 바뀌거나 게임 버튼이 끌릴 수 있습니다. 끄면 처음 터치한 위치가 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Random mouse-look start area</source>
+        <translation>마우스 시점의 무작위 시작 영역</translation>
+    </message>
+    <message>
+        <source>Drag the rectangle edges to resize the touch start area.</source>
+        <translation>사각형 가장자리를 끌어 터치 시작 영역 크기를 조절하세요.</translation>
+    </message>
+    <message>
+        <source>Random free-look start</source>
+        <translation>자유 시점의 무작위 시작 위치</translation>
+    </message>
+    <message>
+        <source>Vary joystick touch path</source>
+        <translation>조이스틱 터치 경로 변화</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>플레이 중 키 이름만 표시</translation>
+    </message>
+    <message>
+        <source>Remove the selected control from this mapping?</source>
+        <translation>이 매핑에서 선택한 조작을 삭제할까요?</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Free look size (%)</source>
+        <translation>자유 시점 크기 (%)</translation>
     </message>
 </context>
 <context>
@@ -1007,6 +1211,16 @@ MTK가 아닌 기기에서 사용하면 인코딩 실패 또는 화면 아티팩
 </context>
 <context>
     <name>VideoForm</name>
+    <message><source>Typing enabled</source><translation>입력 사용</translation></message>
+    <message><source>Typing disabled</source><translation>입력 사용 안 함</translation></message>
+    <message>
+        <source>Buttons</source>
+        <translation>버튼</translation>
+    </message>
+    <message>
+        <source>Move editor to the other side</source>
+        <translation>편집기를 반대쪽으로 이동</translation>
+    </message>
     <message>
         <source>Phone window opacity (%1%)</source>
         <translation>휴대전화 창 불투명도 (%1%)</translation>
@@ -1082,6 +1296,14 @@ MTK가 아닌 기기에서 사용하면 인코딩 실패 또는 화면 아티팩
     <message>
         <source>file does not exist</source>
         <translation>파일이 존재하지 않습니다</translation>
+    </message>
+    <message>
+        <source>Discard changes</source>
+        <translation>변경 내용 버리기</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1529,215 @@ MTK가 아닌 기기에서 사용하면 인코딩 실패 또는 화면 아티팩
     <message>
         <source>refresh</source>
         <translation>새로 고침</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="465"/>
+        <source>Audio mode</source>
+        <translation>오디오 모드</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="476"/>
+        <source>No audio</source>
+        <translation>오디오 없음</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="481"/>
+        <source>Play on computer</source>
+        <translation>컴퓨터에서 재생</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="486"/>
+        <source>Play on computer and mute phone</source>
+        <translation>컴퓨터에서 재생 및 휴대전화 음소거</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="491"/>
+        <source>Audio quality</source>
+        <translation>오디오 품질</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="501"/>
+        <source>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</source>
+        <translation>네이티브 AAC, 비압축 PCM 또는 sndcpy 호환 모드를 선택합니다.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="505"/>
+        <source>Compatibility (sndcpy)</source>
+        <translation>호환 (sndcpy)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="510"/>
+        <source>Economy (AAC, 64 kbps)</source>
+        <translation>절약 (AAC, 64 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="515"/>
+        <source>Balanced (AAC, 96 kbps)</source>
+        <translation>균형 (AAC, 96 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="520"/>
+        <source>High (AAC, 160 kbps)</source>
+        <translation>고음질 (AAC, 160 kbps)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="525"/>
+        <source>Uncompressed (native PCM)</source>
+        <translation>비압축 (네이티브 PCM)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="528"/>
+        <source>Playback buffer</source>
+        <translation>재생 버퍼</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="538"/>
+        <source>A smaller playback buffer reduces delay and may cause audio dropouts.</source>
+        <translation>재생 버퍼를 줄이면 지연 시간이 줄어들고 오디오가 끊길 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="542"/>
+        <source>Low delay (80 ms)</source>
+        <translation>낮은 지연 (80 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="547"/>
+        <source>Balanced (110 ms)</source>
+        <translation>균형 (110 ms)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.ui" line="552"/>
+        <source>Stable (150 ms)</source>
+        <translation>안정 (150 ms)</translation>
+    </message>
+</context>
+<context>
+    <name>ControlOnlyWindow</name>
+    <message><source>Select a game keymap for the current phone orientation. Esc releases control.</source><translation>현재 휴대전화 방향에 맞는 키맵을 선택하세요. Esc 키를 누르면 제어가 해제됩니다.</translation></message>
+    <message><source>Game pointer</source><translation>게임 포인터</translation></message>
+    <message><source>Android browsing pointer</source><translation>Android 탐색 포인터</translation></message>
+    <message>
+        <source>Pointer speed (%1%)</source>
+        <translation>포인터 속도 (%1%)</translation>
+    </message>
+    <message>
+        <source>Edit on phone</source>
+        <translation>휴대전화에서 편집</translation>
+    </message>
+    <message>
+        <source>Could not open the phone editor. Install the companion app and allow its overlay.</source>
+        <translation>휴대전화 편집기를 열 수 없습니다. 보조 앱을 설치하고 다른 앱 위에 표시하도록 허용하세요.</translation>
+    </message>
+    <message>
+        <source>Control only</source>
+        <translation>제어 전용</translation>
+    </message>
+    <message>
+        <source>No keymap</source>
+        <translation>키맵 없음</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>가로</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>세로</translation>
+    </message>
+    <message>
+        <source>Game keymap</source>
+        <translation>게임 키맵</translation>
+    </message>
+    <message>
+        <source>Game orientation</source>
+        <translation>게임 화면 방향</translation>
+    </message>
+    <message>
+        <source>Capture mouse and keyboard</source>
+        <translation>마우스와 키보드 캡처</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>연결 해제</translation>
+    </message>
+    <message>
+        <source>Control released.</source>
+        <translation>제어를 PC로 돌렸습니다.</translation>
+    </message>
+    <message>
+        <source>Game mapping active. Ctrl switches to the phone pointer. Esc releases control.</source>
+        <translation>게임 키맵이 활성화되었습니다. Ctrl로 포인터 전환, Esc로 제어 해제.</translation>
+    </message>
+    <message>
+        <source>Phone pointer active. Ctrl switches to the game mapping. Esc releases control.</source>
+        <translation>휴대전화 포인터가 활성화되었습니다. Ctrl로 게임 키맵 전환, Esc로 제어 해제.</translation>
+    </message>
+    <message>
+        <source>Could not capture the mouse.</source>
+        <translation>마우스를 캡처하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone pointer.</source>
+        <translation>휴대전화 포인터를 시작하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Select a game keymap before switching to gameplay. Esc releases control.</source>
+        <translation>게임으로 전환하기 전에 키맵을 선택하세요. Esc로 제어를 해제합니다.</translation>
+    </message>
+    <message>
+        <source>Phone orientation does not match the game setting, or its size is unavailable. Esc releases control.</source>
+        <translation>휴대전화 방향이 설정과 다르거나 크기를 읽을 수 없습니다. Esc로 제어를 해제합니다.</translation>
+    </message>
+    <message>
+        <source>Could not load the game keymap. Esc releases control.</source>
+        <translation>게임 키맵을 불러오지 못했습니다. Esc로 제어를 해제합니다.</translation>
+    </message>
+</context>
+<context>
+    <name>PhoneKeymapSession</name>
+    <message>
+        <source>Phone editor startup timed out. Check the USB connection and overlay permission.</source>
+        <translation type="unfinished">Phone editor startup timed out. Check the USB connection and overlay permission.</translation>
+    </message>
+    <message>
+        <source>Could not create the USB connection to the phone editor.</source>
+        <translation type="unfinished">Could not create the USB connection to the phone editor.</translation>
+    </message>
+    <message>
+        <source>Could not start ADB for the phone editor.</source>
+        <translation type="unfinished">Could not start ADB for the phone editor.</translation>
+    </message>
+    <message>
+        <source>Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</source>
+        <translation type="unfinished">Android rejected the phone editor installation. Check the installation prompt and USB debugging settings.</translation>
+    </message>
+    <message>
+        <source>Could not start the phone editor. Check the USB connection.</source>
+        <translation type="unfinished">Could not start the phone editor. Check the USB connection.</translation>
+    </message>
+    <message>
+        <source>The phone editor APK is missing from this QtScrcpy package.</source>
+        <translation type="unfinished">The phone editor APK is missing from this QtScrcpy package.</translation>
+    </message>
+    <message>
+        <source>Installing the phone editor. Check the phone for an installation prompt.</source>
+        <translation type="unfinished">Installing the phone editor. Check the phone for an installation prompt.</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor…</source>
+        <translation type="unfinished">Opening the phone editor…</translation>
+    </message>
+    <message>
+        <source>Opening the phone editor. Allow display over other apps if Android asks.</source>
+        <translation type="unfinished">Opening the phone editor. Allow display over other apps if Android asks.</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor overlay permission…</source>
+        <translation type="unfinished">Checking the phone editor overlay permission…</translation>
+    </message>
+    <message>
+        <source>Checking the phone editor…</source>
+        <translation type="unfinished">Checking the phone editor…</translation>
     </message>
 </context>
 </TS>

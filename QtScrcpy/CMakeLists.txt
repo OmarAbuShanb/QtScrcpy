@@ -178,6 +178,9 @@ set(QC_UI_SOURCES
     ui/toolform.ui
     ui/videoform.h
     ui/videoform.cpp
+    ui/controlonlywindow.cpp
+    ui/phonekeymapsession.h
+    ui/phonekeymapsession.cpp
     ui/videoformkeymap.cpp
     ui/videoform.ui
     ui/keymapeditor.h
@@ -185,6 +188,7 @@ set(QC_UI_SOURCES
     ui/keymapeditorproperties.cpp
     ui/keymapvisual.h
     ui/keymapvisual.cpp
+    ui/dialogdeviceoptions.cpp
     ui/dialog.cpp
     ui/dialog.h
     ui/dialog.ui
